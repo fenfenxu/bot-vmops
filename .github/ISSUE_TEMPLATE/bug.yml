@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a problem with install, the console, or the CLI
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste tokens or other secrets.
+        Attach `bot-vm-ops doctor --json` output whenever you can.
+  - type: input
+    id: version
+    attributes:
+      label: bot-vm-ops version
+      description: Output of `bot-vm-ops --version`
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and architecture
+      placeholder: Linux x86_64
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Install channel
+      options:
+        - npm
+        - GitHub Release install.sh
+        - source build
+        - Grok Bot workspace
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor output
+      description: Paste `bot-vm-ops doctor --json`
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Commands, expected result, and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Service logs
+      description: `bot-vm-ops server log` or stderr from `serve`. Redact tokens.

@@ -1,0 +1,12 @@
+{
+  "name": "bot-vm-ops",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "User-space Linux monitoring and management for agent computers",
+  "license": "Apache-2.0",
+  "bin": { "bot-vm-ops": "bin/bot-vm-ops" },
+  "files": ["bin", "resolve-binary.cjs", "update.cjs", "README.md"],
+  "os": ["linux"],
+  "cpu": ["x64", "arm64"],
+  "engines": { "node": ">=18" }
+}

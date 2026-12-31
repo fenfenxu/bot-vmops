@@ -1,0 +1,11 @@
+{
+  "name": "bot-vm-ops-site",
+  "private": true,
+  "description": "Cloudflare Workers deploy tooling for the Bot VM Ops product site",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.45.3"
+  }
+}

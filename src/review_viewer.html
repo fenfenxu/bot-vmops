@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__VMOPS_TITLE__</title>
+<script>
+__VMOPS_THEME__
+</script>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f5f5f7; --card:#ffffff; --fg:#1d1d1f; --muted:#6e6e73;
+  --line:#d2d2d7; --line-soft:#e8e8ed; --fill:#f0f0f2; --fill-hover:#e8e8ed;
+  --accent:#0071e3; --accent-fg:#fff; --accent-soft:#e8f1fc;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+  --media-stage:#f4f7f5; --mobile-bar:rgba(255,255,255,.92);
+  --radius:14px; --radius-sm:10px;
+}
+html[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#121614; --card:#1c2420; --fg:#f3f6f4; --muted:#a7b2ad;
+  --line:#3a4842; --line-soft:#2c3933; --fill:#24302b; --fill-hover:#2c3a34;
+  --accent:#64b5ff; --accent-fg:#fff; --accent-soft:#16324a;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.28);
+  --media-stage:#18221f; --mobile-bar:rgba(18,22,20,.92);
+}
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; touch-action:manipulation; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC",Roboto,sans-serif;
+  background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased;
+}
+button { font:inherit; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+/* Wide screens keep a resident left rail. Narrow screens turn it into a side drawer. */
+.app { display:flex; flex-direction:column; min-height:100dvh; max-width:1400px; margin:0 auto; }
+.body { display:flex; flex-direction:row; flex:1; min-height:0; }
+.drawer-scrim { display:none; }
+.rail {
+  width:300px; flex-shrink:0; background:var(--card); border-right:1px solid var(--line-soft);
+  display:flex; flex-direction:column; max-height:100dvh; position:sticky; top:0;
+}
+.rail-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 16px 10px; min-height:48px;
+}
+.rail-meta { font-size:.72rem; color:var(--muted); line-height:1.35; min-width:0; flex:1; }
+.rail-list { flex:1; overflow:auto; padding:4px 10px 12px; -webkit-overflow-scrolling:touch; }
+.item {
+  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
+  border:0; border-radius:var(--radius-sm); padding:10px 10px; margin:0 0 2px;
+  background:transparent; color:inherit; cursor:pointer; transition:background .12s;
+}
+.item:hover { background:var(--fill); }
+.item.active { background:var(--fill); }
+.item .ico {
+  width:28px; height:28px; border-radius:7px; background:var(--fill); color:var(--muted);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.7rem; font-weight:600;
+}
+.item.active .ico { background:var(--accent-soft); color:var(--accent); }
+.item .t { font-size:.88rem; font-weight:500; line-height:1.3; word-break:break-all; }
+.item .s { font-size:.72rem; color:var(--muted); margin-top:2px; }
+.rail-nav {
+  display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line-soft); background:var(--card);
+}
+.rail-nav button {
+  flex:1; border:1px solid var(--line); border-radius:999px; padding:10px 12px;
+  background:var(--card); color:var(--fg); cursor:pointer; font-size:.88rem; font-weight:500;
+}
+.rail-nav button:hover:not(:disabled) { background:var(--fill); }
+.rail-nav button:disabled { opacity:.35; cursor:default; }
+.drawer-close {
+  display:none; width:36px; height:36px; flex-shrink:0; border:1px solid var(--line); border-radius:10px;
+  background:var(--card); color:var(--fg); cursor:pointer; font-size:1.2rem; line-height:1;
+}
+.drawer-close:hover { background:var(--fill); }
+.stage { flex:1; min-width:0; display:flex; flex-direction:column; padding:20px 24px 28px; gap:14px; }
+.pathbar {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:10px 14px; background:var(--card); border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm); box-shadow:var(--shadow); font-size:.84rem;
+}
+.pathbar .crumbs { color:var(--muted); min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pathbar .crumbs b { color:var(--fg); font-weight:600; }
+.pathbar .role {
+  font-size:.68rem; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px;
+}
+.drawer-toggle {
+  display:none; align-items:center; gap:6px; flex-shrink:0;
+  border:1px solid var(--line); background:var(--card); border-radius:999px;
+  padding:6px 12px 6px 8px; color:var(--fg); cursor:pointer; font-size:.82rem; font-weight:600;
+}
+.drawer-toggle svg { width:18px; height:18px; display:block; }
+.drawer-toggle:hover { background:var(--fill); }
+.theme-switch { position:relative; flex-shrink:0; margin-left:auto; }
+.theme-switch-toggle {
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:var(--card); color:var(--fg);
+  border-radius:999px; padding:6px 10px; font-size:.78rem; font-weight:600; cursor:pointer;
+}
+.theme-switch-toggle::after {
+  content:""; width:0; height:0; border-left:3px solid transparent; border-right:3px solid transparent;
+  border-top:4px solid currentColor; opacity:.7;
+}
+.theme-switch-menu {
+  display:none; position:absolute; z-index:30; top:calc(100% + 6px); right:0; min-width:112px;
+  flex-direction:column; gap:2px; padding:4px; border:1px solid var(--line); border-radius:12px;
+  background:var(--card); box-shadow:var(--shadow);
+}
+.theme-switch[data-open="true"] .theme-switch-menu { display:flex; }
+.theme-switch-menu button {
+  border:0; background:transparent; color:var(--muted); border-radius:8px;
+  padding:8px 10px; font-size:.78rem; font-weight:600; text-align:left; cursor:pointer;
+}
+.theme-switch-menu button.active { background:var(--fill); color:var(--fg); }
+.theme-switch-menu button:hover { color:var(--fg); }
+.viewer {
+  flex:1; background:var(--card); border:1px solid var(--line-soft); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px; min-height:48vh;
+  display:flex; flex-direction:column; align-items:stretch; justify-content:center; overflow:auto;
+}
+.viewer img.preview {
+  max-width:100%; max-height:min(72dvh, 820px); margin:0 auto; display:block;
+  border-radius:10px; object-fit:contain; touch-action:manipulation;
+}
+.viewer .md, .viewer .txt {
+  max-height:72dvh; overflow:auto; padding:4px 8px; line-height:1.6; font-size:.95rem;
+}
+.viewer .md h1 { font-size:1.45rem; margin:0 0 .6em; letter-spacing:-.02em; }
+.viewer .md h2 { font-size:1.15rem; margin:1.2em 0 .4em; }
+.viewer .md h3, .viewer .md h4, .viewer .md h5, .viewer .md h6 { font-size:1.02rem; margin:1em 0 .35em; }
+.viewer .md p { margin:.55em 0; }
+.viewer .md ul, .viewer .md ol { padding-left:1.2em; }
+.viewer .md code { font-size:.88em; background:var(--fill); padding:1px 5px; border-radius:4px; }
+.viewer .md pre {
+  white-space:pre-wrap; word-break:break-word; margin:.8em 0; padding:10px 12px;
+  background:var(--fill); border-radius:8px; overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82rem; line-height:1.5;
+}
+.viewer .md pre code { background:transparent; padding:0; }
+.viewer .md blockquote { margin:.8em 0; padding-left:12px; border-left:3px solid var(--line); color:var(--muted); }
+.viewer .md table { border-collapse:collapse; width:100%; margin:.8em 0; }
+.viewer .md th, .viewer .md td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+.viewer .md img { max-width:100%; height:auto; }
+.viewer .md a { color:var(--accent); word-break:break-word; }
+.viewer .md a:not([href]) { color:inherit; text-decoration:none; cursor:text; }
+.viewer .md-fallback { color:var(--muted); font-size:.82rem; margin:0 0 .6em; }
+.viewer pre.txt {
+  white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.82rem; line-height:1.5; margin:0;
+}
+.viewer.media-stage {
+  flex:1 1 auto; min-height:0; padding:0; overflow:hidden; background:var(--media-stage);
+  justify-content:stretch; border-color:var(--media-stage);
+}
+/* The stage is the space between the path bar and the fixed prev/next bar.
+   min-height:72dvh let a 9:16 frame grow past that and hide the controls. */
+.player-mount {
+  display:flex; flex:1 1 0%; flex-direction:column; width:100%; min-height:0;
+  max-height:100%; overflow:hidden;
+}
+.app:has(.viewer.media-stage) {
+  height:100dvh; max-height:100dvh; max-height:100svh; overflow:hidden;
+}
+.app:has(.viewer.media-stage) .body,
+.app:has(.viewer.media-stage) .stage { min-height:0; overflow:hidden; }
+.viewer iframe { width:100%; height:min(72dvh, 820px); border:0; border-radius:10px; background:var(--card); touch-action:manipulation; }
+.viewer .empty, .viewer .dl { text-align:center; color:var(--muted); padding:32px 12px; }
+.viewer .dl a {
+  display:inline-block; margin-top:8px; padding:10px 18px; border-radius:999px;
+  background:var(--fg); color:#fff; text-decoration:none; font-weight:500;
+}
+/* Native-control fallback only. The shared player uses Video.js stock skins. */
+.player { width:100%; max-width:860px; margin:0 auto; }
+.player.audio-only { max-width:560px; }
+.player video, .player audio {
+  width:100%; max-height:min(62dvh, 720px); background:#000; display:block;
+}
+.viewer.media-stage .player { max-height:100%; margin-top:0; margin-bottom:0; }
+.viewer.media-stage .player video,
+.viewer.media-stage .player audio { max-height:100%; object-fit:contain; }
+.player-actions { display:flex; justify-content:flex-end; margin-top:8px; }
+.player-actions a {
+  display:inline-flex; align-items:center; padding:6px 12px;
+  border:1px solid var(--line); border-radius:8px; background:var(--card);
+  color:var(--fg); text-decoration:none; font-size:.78rem;
+}
+.player-actions a:hover { background:var(--fill); text-decoration:none; }
+.mobile-nav { display:none; }
+
+@media (max-width: 768px) {
+  .app { max-width:none; }
+  .body { flex-direction:column; }
+  .drawer-scrim {
+    display:block; position:fixed; inset:0; z-index:35; background:rgba(0,0,0,.28);
+    opacity:0; pointer-events:none; transition:opacity .22s ease;
+  }
+  .drawer-scrim.open { opacity:1; pointer-events:auto; }
+  .rail {
+    position:fixed; z-index:40; top:0; bottom:0; left:0; width:min(320px, 86vw); max-height:none;
+    transform:translateX(-100%); visibility:hidden; pointer-events:none;
+    transition:transform .22s ease, visibility 0s linear .22s;
+  }
+  .rail.open {
+    transform:translateX(0); visibility:visible; pointer-events:auto;
+    box-shadow:8px 0 28px rgba(0,0,0,.16);
+    transition:transform .22s ease, visibility 0s;
+  }
+  .drawer-toggle { display:inline-flex; }
+  .drawer-toggle[hidden] { display:none !important; }
+  .drawer-close { display:inline-flex; align-items:center; justify-content:center; }
+  .rail-nav { display:none; }
+  .stage { padding:12px 12px calc(76px + env(safe-area-inset-bottom)); }
+  .mobile-nav {
+    display:flex; gap:8px; position:fixed; left:0; right:0; bottom:0; z-index:30;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:var(--mobile-bar); backdrop-filter:blur(12px); border-top:1px solid var(--line-soft);
+  }
+  .mobile-nav button {
+    flex:1; border:1px solid var(--line); border-radius:999px; padding:12px 14px;
+    background:var(--card); color:var(--fg); cursor:pointer; font-size:.95rem; font-weight:500;
+  }
+  .mobile-nav button:disabled { opacity:.35; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <div class="body">
+    <aside class="rail collapsed" id="rail">
+      <div class="rail-head">
+        <div class="rail-meta" id="railMeta"></div>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="收起文件列表">×</button>
+      </div>
+      <div class="rail-list" id="railList"></div>
+      <div class="rail-nav">
+        <button type="button" id="prev">‹ 上一个</button>
+        <button type="button" id="next">下一个 ›</button>
+      </div>
+    </aside>
+    <main class="stage">
+      <div class="pathbar" id="pathbar">
+        <button type="button" class="drawer-toggle" id="drawerToggle" aria-expanded="false" aria-controls="rail" aria-label="打开文件列表" title="打开文件列表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <span class="drawer-toggle-label">文件</span>
+        </button>
+        <div class="crumbs" id="crumbs">—</div>
+        <div class="theme-switch" data-theme-switch>
+          <button type="button" class="theme-switch-toggle" data-theme-toggle aria-expanded="false" aria-haspopup="true" aria-controls="themeMenu" aria-label="主题">
+            <span data-theme-current>系统</span>
+          </button>
+          <div class="theme-switch-menu" id="themeMenu" role="group" aria-label="主题">
+            <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+            <button type="button" data-theme-choice="system" aria-pressed="false">系统</button>
+          </div>
+        </div>
+      </div>
+      <div class="viewer" id="viewer"></div>
+    </main>
+  </div>
+  <nav class="mobile-nav">
+    <button type="button" id="prevM">‹ 上一个</button>
+    <button type="button" id="nextM">下一个 ›</button>
+  </nav>
+</div>
+<script>
+/* Video.js 10.3.0 default video and audio skins. Viewer shell only, not pack files.
+   A throw here must not skip the viewer. Native controls take over. */
+try {
+__VMOPS_VIDEOJS__
+window.__vmopsVideojs = !!(window.customElements
+  && customElements.get('video-player')
+  && customElements.get('video-skin')
+  && customElements.get('audio-player')
+  && customElements.get('audio-skin')
+  && customElements.get('media-i18n'));
+} catch (err) {
+  window.__vmopsVideojs = false;
+}
+try {
+__VMOPS_MARKED__
+} catch (err) {}
+try {
+__VMOPS_PURIFY__
+} catch (err) {}
+try {
+__VMOPS_MEDIA_PREVIEW__
+} catch (err) {}
+function markdownUrl(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw || raw.length > 2048 || /[\u0000-\u001F\u007F]/.test(raw)) return '';
+  return raw;
+}
+function safeMarkdownLink(value) {
+  const v = markdownUrl(value);
+  if (!v) return false;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return /^(?:https?:\/\/|mailto:)/i.test(v);
+  if (v.startsWith('//') || v.startsWith('/') || v.startsWith('\\') || v.indexOf('\\') !== -1) return false;
+  if (/(?:^|\/)\.\.(?:\/|$)/.test(v)) return false;
+  return true;
+}
+function safeMarkdownImage(value) {
+  const v = markdownUrl(value);
+  if (!v) return false;
+  if (/^data:/i.test(v)) return /^data:image\/(?:png|jpe?g|gif|webp);/i.test(v);
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return false;
+  if (v.startsWith('//') || v.startsWith('/') || v.startsWith('\\') || v.indexOf('\\') !== -1) return false;
+  if (/(?:^|\/)\.\.(?:\/|$)/.test(v)) return false;
+  const path = v.split(/[?#]/, 1)[0];
+  return /\.(?:png|jpe?g|gif|webp|avif|svg)$/i.test(path);
+}
+let markdownHooksReady = false;
+/* marked parses untrusted Markdown, including raw HTML. DOMPurify strips
+   scripts and handlers before the result is assigned to innerHTML. Links stay
+   (the file manager preview drops them) but only http(s), mailto, and
+   pack-relative URLs. */
+function renderMarkdown(source) {
+  if (typeof marked === 'undefined' || typeof marked.parse !== 'function'
+      || typeof DOMPurify === 'undefined' || typeof DOMPurify.sanitize !== 'function'
+      || !DOMPurify.isSupported) {
+    throw new Error('markdown renderer unavailable');
+  }
+  if (!markdownHooksReady) {
+    DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+      if (!node || !node.tagName) return;
+      if (node.tagName === 'A') {
+        const href = node.getAttribute('href') || '';
+        if (!safeMarkdownLink(href)) node.removeAttribute('href');
+        else {
+          node.setAttribute('rel', 'noopener noreferrer');
+          node.setAttribute('target', '_blank');
+          node.setAttribute('referrerpolicy', 'no-referrer');
+        }
+      } else if (node.tagName === 'IMG') {
+        const src = node.getAttribute('src') || '';
+        if (!safeMarkdownImage(src)) node.remove();
+        else node.setAttribute('referrerpolicy', 'no-referrer');
+      }
+    });
+    markdownHooksReady = true;
+  }
+  const html = marked.parse(String(source), { async: false });
+  if (typeof html !== 'string') throw new Error('markdown parse did not return text');
+  const clean = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    ALLOW_DATA_ATTR: false,
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'base', 'meta', 'link', 'style', 'svg', 'math', 'video', 'audio', 'source', 'track', 'input', 'button', 'textarea', 'select'],
+    FORBID_ATTR: ['srcset', 'style']
+  });
+  if (typeof clean !== 'string') throw new Error('sanitize did not return text');
+  const holder = document.createElement('div');
+  holder.innerHTML = clean;
+  holder.querySelectorAll('img:not([src])').forEach(node => node.remove());
+  return holder.innerHTML;
+}
+const M = __VMOPS_MANIFEST__;
+const allFiles = M.files || [];
+/* Hide pure subtitle tracks from the main rail; still used for <track> */
+const files = allFiles.filter(f => f.type !== 'subtitle' && f.role !== 'subtitle');
+let idx = Math.max(0, files.findIndex(f => f.role === 'primary'));
+if (idx < 0) idx = 0;
+let showGen = 0;
+/* Narrow screens start closed. Wide screens ignore this and keep the rail open. */
+let listOpen = false;
+function narrowDrawer() {
+  return window.matchMedia('(max-width: 768px)').matches;
+}
+
+const $ = (id) => document.getElementById(id);
+const packTitle = M.title || '验收查看包';
+const exp = M.expires_at ? ('过期 ' + M.expires_at) : '';
+$('railMeta').textContent = (M.duration ? ('时长 ' + M.duration + ' · ') : '') + files.length + ' 个文件' + (exp ? (' · ' + exp) : '');
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function typeLabel(t) {
+  return ({image:'图片',audio:'音频',video:'视频',markdown:'Markdown',html:'HTML',pdf:'PDF',text:'文本',subtitle:'字幕',file:'文件'})[t] || t || '文件';
+}
+function typeIco(t) {
+  return ({image:'图',audio:'音',video:'视',markdown:'MD',html:'HT',pdf:'PDF',text:'文',file:'件'})[t] || '件';
+}
+function findSubtitle(f) {
+  if (f.subtitle) return { url: f.subtitle, name: f.subtitle_name || '' };
+  const stem = String(f.name || '').replace(/\.[^.]+$/, '').toLowerCase();
+  const hit = allFiles.find(x => {
+    if (x === f) return false;
+    const n = String(x.name || '').toLowerCase();
+    const xs = n.replace(/\.[^.]+$/, '');
+    return (x.type === 'subtitle' || n.endsWith('.vtt') || n.endsWith('.srt')) && (xs === stem || xs.startsWith(stem+'.') || stem.startsWith(xs));
+  });
+  return hit ? { url: hit.url, name: hit.name } : null;
+}
+
+async function ensureVttTrack(sub) {
+  if (!sub || !sub.url) return null;
+  const lower = String(sub.name || sub.url).toLowerCase();
+  if (lower.endsWith('.vtt')) return sub.url;
+  if (lower.endsWith('.srt')) {
+    try {
+      const t = await fetch(sub.url).then(r => r.text());
+      let body = t.replace(/^\uFEFF/, '').replace(/\r+/g, '');
+      body = body.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+      const blob = new Blob(['WEBVTT\n\n' + body], { type: 'text/vtt' });
+      return URL.createObjectURL(blob);
+    } catch (e) { return null; }
+  }
+  return sub.url;
+}
+
+function renderRail() {
+  const list = $('railList');
+  let h = '';
+  files.forEach((f, i) => {
+    h += '<button type="button" class="item' + (i===idx?' active':'') + '" data-i="'+i+'">'
+      + '<span class="ico">'+escapeHtml(typeIco(f.type))+'</span>'
+      + '<span><div class="t">'+escapeHtml(f.label||f.name)+'</div>'
+      + '<div class="s">'+escapeHtml(typeLabel(f.type))+(f.size_human?(' · '+f.size_human):'')+'</div></span></button>';
+  });
+  list.innerHTML = h || '<div class="s" style="padding:8px">无文件</div>';
+  list.querySelectorAll('.item').forEach(btn => btn.onclick = () => { idx = +btn.dataset.i; listOpen = false; syncDrawerUi(); show(); });
+}
+
+function setNav() {
+  const disP = idx <= 0, disN = idx >= files.length - 1;
+  ['prev','prevM'].forEach(id => { $(id).disabled = disP; });
+  ['next','nextM'].forEach(id => { $(id).disabled = disN; });
+}
+
+/* iOS Safari ignores the download attribute and can swallow the click.
+   ?download=1 is an attachment with a non-media MIME. Desktop keeps the
+   attribute so the browser stays on this page. */
+function vmopsIos() {
+  const ua = navigator.userAgent || '';
+  if (/iP(hone|ad|od)/.test(ua)) return true;
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+}
+function vmopsDownloadUrl(url) {
+  const raw = String(url || '');
+  const hash = raw.indexOf('#');
+  const base = hash >= 0 ? raw.slice(0, hash) : raw;
+  const frag = hash >= 0 ? raw.slice(hash) : '';
+  return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'download=1' + frag;
+}
+function vmopsDownloadLink(url, label) {
+  const href = escapeHtml(vmopsDownloadUrl(url));
+  const text = label ? ('下载 ' + escapeHtml(label)) : '下载';
+  if (vmopsIos()) return '<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+text+'</a>';
+  return '<a href="'+href+'" download>'+text+'</a>';
+}
+function vmopsNativeShell(isVideo, url, track) {
+  const src = escapeHtml(url);
+  const tag = isVideo
+    ? '<video controls playsinline preload="metadata" src="'+src+'">'+(track||'')+'</video>'
+    : '<audio controls preload="metadata" src="'+src+'"></audio>';
+  return '<div class="player'+(isVideo?'':' audio-only')+'" data-vmops-native="1">'
+    + tag
+    + '<div class="player-actions">'+vmopsDownloadLink(url)+'</div></div>';
+}
+function vmopsFallbackShell(isVideo, url, track) {
+  return vmopsNativeShell(isVideo, url, track);
+}
+let disposePlayer = function () {};
+function releasePlayer() {
+  const dispose = disposePlayer;
+  disposePlayer = function () {};
+  try { dispose(); } catch (err) {}
+}
+async function loadSubtitleTrack(f, isVideo) {
+  const sub = isVideo ? findSubtitle(f) : null;
+  if (!sub) return '';
+  const vttUrl = await ensureVttTrack(sub);
+  if (!vttUrl) return '';
+  return '<track kind="subtitles" srclang="zh" label="字幕" src="'+escapeHtml(vttUrl)+'" default>';
+}
+
+async function show() {
+  const gen = ++showGen;
+  releasePlayer();
+  syncDrawerUi();
+  const f = files[idx];
+  const v = $('viewer');
+  const crumbs = $('crumbs');
+  v.classList.remove('media-stage');
+  if (!f) {
+    crumbs.innerHTML = '—';
+    v.innerHTML = '<div class="empty">空包</div>';
+    setNav(); renderRail(); syncDrawerUi(); return;
+  }
+  const label = f.label || f.name || '';
+  const name = f.name || label;
+  crumbs.innerHTML = escapeHtml(packTitle) + ' / <b>' + escapeHtml(name) + '</b>'
+    + (label && label !== name ? (' <span style="color:var(--muted)">（'+escapeHtml(label)+'）</span>') : '');
+  const roleEl = document.querySelector('#pathbar .role');
+  if (roleEl) roleEl.remove();
+  if (f.role) {
+    const span = document.createElement('span');
+    span.className = 'role';
+    span.textContent = f.role;
+    $('pathbar').appendChild(span);
+  }
+
+  if (f.type === 'image') {
+    v.innerHTML = '<img class="preview" src="'+f.url+'" alt="'+escapeHtml(label)+'">';
+  } else if (f.type === 'audio' || f.type === 'video') {
+    const isVideo = f.type === 'video';
+    const track = await loadSubtitleTrack(f, isVideo);
+    if (gen !== showGen) return;
+    v.classList.add('media-stage');
+    const host = document.createElement('div');
+    host.className = 'player-mount';
+    v.replaceChildren(host);
+    let mounted = false;
+    try {
+      const previewApi = window.VmopsMediaPreview;
+      if (!previewApi || typeof previewApi.mountMediaPlayer !== 'function') throw new Error('media preview unavailable');
+      disposePlayer = previewApi.mountMediaPlayer(host, {
+        url: f.url,
+        kind: f.type,
+        fileName: name,
+        tracksHtml: track,
+        actionsHtml: '<div class="player-actions">'+vmopsDownloadLink(f.url)+'</div>',
+        onPlayBlocked: () => {
+          if (gen !== showGen || !host.isConnected) return;
+          const current = host.querySelector('video, audio');
+          const time = current && current.currentTime || 0;
+          releasePlayer();
+          host.innerHTML = vmopsNativeShell(isVideo, f.url, track);
+          const el = host.querySelector('video, audio');
+          if (el && time > 0) {
+            const seek = () => { try { el.currentTime = time; } catch (err) {} };
+            if (el.readyState >= 1) seek();
+            else el.addEventListener('loadedmetadata', seek, { once: true });
+          }
+        }
+      });
+      mounted = true;
+    } catch (err) {}
+    if (!mounted) {
+      releasePlayer();
+      host.innerHTML = vmopsFallbackShell(isVideo, f.url, track);
+    }
+  } else if (f.type === 'markdown') {
+    v.innerHTML = '<div class="md">加载中…</div>';
+    fetch(f.url).then(r => {
+      if (!r.ok) throw new Error('load');
+      return r.text();
+    }).then(t => {
+      if (gen !== showGen) return;
+      let body;
+      try { body = renderMarkdown(t); }
+      catch (err) {
+        v.innerHTML = '<div class="md"><p class="md-fallback">无法渲染 Markdown，已显示源码</p><pre class="txt">'+escapeHtml(t)+'</pre></div>';
+        return;
+      }
+      v.innerHTML = '<div class="md">'+body+'</div>';
+    }).catch(() => {
+      if (gen !== showGen) return;
+      v.innerHTML = '<div class="empty">无法加载</div>';
+    });
+  } else if (f.type === 'html') {
+    v.innerHTML = '<iframe sandbox="allow-same-origin allow-scripts allow-popups allow-forms" src="'+f.url+'" title="html"></iframe>';
+  } else if (f.type === 'pdf') {
+    v.innerHTML = '<iframe src="'+f.url+'" title="pdf"></iframe>';
+  } else if (f.type === 'text') {
+    v.innerHTML = '<div class="txt">加载中…</div>';
+    fetch(f.url).then(r => r.text()).then(t => { v.innerHTML = '<pre class="txt">'+escapeHtml(t)+'</pre>'; })
+      .catch(() => { v.innerHTML = '<div class="empty">无法加载</div>'; });
+  } else {
+    v.innerHTML = '<div class="dl"><div>无法直接预览此类型</div>'+vmopsDownloadLink(f.url, label)+'</div>';
+  }
+  setNav();
+  renderRail();
+  syncDrawerUi();
+}
+
+function go(d) {
+  const n = idx + d;
+  if (n < 0 || n >= files.length) return;
+  idx = n;
+  listOpen = false;
+  show();
+}
+function syncDrawerUi() {
+  const many = files.length > 1;
+  const narrow = narrowDrawer();
+  if (!narrow || !many) listOpen = false;
+  const open = narrow && listOpen;
+  const rail = $('rail');
+  rail.classList.toggle('collapsed', narrow && !open);
+  rail.classList.toggle('open', open);
+  rail.setAttribute('aria-hidden', narrow && !open ? 'true' : 'false');
+  $('drawerScrim').classList.toggle('open', open);
+  const btn = $('drawerToggle');
+  btn.hidden = !(narrow && many);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const label = open ? '收起文件列表' : '打开文件列表';
+  btn.setAttribute('aria-label', label);
+  btn.setAttribute('title', label);
+}
+/* Double-click / double-tap must not enlarge the page. touch-action:manipulation
+   covers the tap gesture; preventDefault covers desktop dblclick defaults.
+   Video.js, the media element, and form controls keep their own behavior. */
+document.addEventListener('dblclick', (event) => {
+  const node = event.target && event.target.closest ? event.target : (event.target && event.target.parentElement);
+  if (node && node.closest('video-player, audio-player, video-skin, audio-skin, .media-preview, video, audio, input, textarea, select')) return;
+  event.preventDefault();
+});
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('prevM').onclick = () => go(-1);
+$('nextM').onclick = () => go(1);
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && listOpen) {
+    listOpen = false;
+    syncDrawerUi();
+    const toggle = $('drawerToggle');
+    if (toggle && !toggle.hidden) toggle.focus();
+    return;
+  }
+  const target = e.target;
+  if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+  if (target && target.closest && (target.closest('video-player, audio-player, video-skin, audio-skin, .media-preview') || target.closest('.theme-switch'))) return;
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === ' ' && !document.querySelector('.media-preview')) {
+    const m = document.querySelector('.player video, .player audio');
+    if (m) { e.preventDefault(); if (m.paused) m.play(); else m.pause(); }
+  }
+});
+$('drawerToggle').onclick = () => {
+  listOpen = !listOpen;
+  syncDrawerUi();
+  if (listOpen) {
+    const active = $('rail').querySelector('.item.active');
+    if (active) active.focus();
+  }
+};
+$('drawerClose').onclick = () => { listOpen = false; syncDrawerUi(); };
+$('drawerScrim').onclick = () => { listOpen = false; syncDrawerUi(); };
+window.matchMedia('(max-width: 768px)').addEventListener('change', syncDrawerUi);
+syncDrawerUi();
+show();
+</script>
+</body>
+</html>

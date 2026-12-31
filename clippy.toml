@@ -1,0 +1,4 @@
+# 测试代码（tests/、#[cfg(test)] 模块）中的 unwrap/expect 是惯用法，
+# 失败即 panic 正是测试语义；生产代码仍由 [lints.clippy] 收紧。
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

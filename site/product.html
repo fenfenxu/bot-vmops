@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-meta="meta.title.product">产品说明 — Bot VM Ops</title>
+  <meta name="description" data-i18n-meta="meta.desc.product" content="Bot VM Ops 产品能力、架构与安全边界说明。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="i18n.js" defer></script>
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Bot VM Ops</a>
+      <nav class="nav-links" data-i18n-attr="aria-label:nav.main" aria-label="主导航">
+        <a class="is-active" href="product.html" data-i18n="nav.product">产品</a>
+        <a href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <div class="nav-cta">
+        <div class="lang-switch" data-lang-switch></div>
+        <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <h1 data-i18n="product.title">产品说明</h1>
+        <p data-i18n="product.lede">面向 Bot 托管环境的轻量 Linux 监控与管理工具：单进程、本机 SQLite、Web + CLI。比完整面板产品窄，比脚本多一整块可用的运维面。</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:12px">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="product.matrixTitle">能力对照</h2>
+          <p data-i18n="product.matrixLede">同一套应用服务，Web 与 CLI 共享鉴权与审计。</p>
+        </div>
+        <table class="matrix">
+          <thead>
+            <tr><th data-i18n="product.col.capability">能力</th><th>Web</th><th>CLI</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="product.row.metrics">系统实时 / 历史</td><td class="ok" data-i18n="product.yes">是</td><td class="ok" data-i18n="product.yes">是</td></tr>
+            <tr><td data-i18n="product.row.processes">进程与信号</td><td class="ok" data-i18n="product.yes">是</td><td class="ok" data-i18n="product.yes">是</td></tr>
+            <tr><td data-i18n="product.row.files">授权目录文件</td><td class="ok" data-i18n="product.yes">是</td><td class="ok" data-i18n="product.yes">是</td></tr>
+            <tr><td data-i18n="product.row.bots">Bot 日志 / 诊断</td><td class="ok" data-i18n="product.yes">是</td><td class="ok" data-i18n="product.yes">是</td></tr>
+            <tr><td data-i18n="product.row.audit">操作审计</td><td class="ok" data-i18n="product.yes">是</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="product.archTitle">架构</h2>
+          <p data-i18n="product.archLede">一个可执行文件提供 serve 与管理子命令；阻塞采集与 SQLite 进专用线程，队列有界。</p>
+        </div>
+        <pre class="arch" data-i18n="product.archDiagram">Vue / CLI
+    ↓
+  Axum API  +  会话鉴权
+    ↓
+应用服务 → collector · files · bot · storage(SQLite)</pre>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="product.boundsTitle">边界</h2>
+          <p data-i18n="product.boundsLede">默认本机绑定、可撤销会话、授权根目录、无任意 shell。不做容器编排，也不做云厂商级多租户控制台。</p>
+        </div>
+        <div class="cap-grid">
+          <article class="cap"><h3 data-i18n="product.bound.local.title">本机优先</h3><p data-i18n="product.bound.local.body">默认 127.0.0.1；经隧道或反向代理暴露。Cookie 会话 + CSRF。</p></article>
+          <article class="cap"><h3 data-i18n="product.bound.roots.title">授权根目录</h3><p data-i18n="product.bound.roots.body">文件操作限制在已授权路径；软链接与竞态有约束。凭据与运行时目录受保护。</p></article>
+          <article class="cap"><h3 data-i18n="product.bound.non.title">明确非目标</h3><p data-i18n="product.bound.non.body">不替代完整面板全家桶；长文档链回 GitHub（README / design.md）。</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>© Bot VM Ops · Apache-2.0 · v__VERSION__</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">首页</a>
+        <a href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

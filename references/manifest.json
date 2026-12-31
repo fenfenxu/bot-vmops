@@ -1,0 +1,106 @@
+{
+  "researched_on": "2026-10-13",
+  "purpose": "Source references for a Rust + Vue 3 + SQLite single-host Linux environment manager with Web and JSON CLI interfaces",
+  "clone_depth": 1,
+  "repositories": [
+    {
+      "name": "filebrowser-quantum",
+      "path": "references/filebrowser-quantum",
+      "url": "https://github.com/gtsteffaniak/filebrowser.git",
+      "branch": "main",
+      "commit": "4bf1ba312ad0b78fa1c72639988cb3661a6494c2",
+      "commit_date": "2026-10-12",
+      "license": "Apache-2.0",
+      "shallow": true,
+      "role": "cross-language-reference"
+    },
+    {
+      "name": "beszel",
+      "path": "references/beszel",
+      "url": "https://github.com/henrygd/beszel.git",
+      "branch": "main",
+      "commit": "bb23f99b3eeaced9608e11e280e7c986dba650be",
+      "commit_date": "2026-10-12",
+      "license": "MIT",
+      "shallow": true,
+      "role": "cross-language-reference"
+    },
+    {
+      "name": "gopsutil",
+      "path": "references/gopsutil",
+      "url": "https://github.com/shirou/gopsutil.git",
+      "branch": "master",
+      "commit": "6b39ce3f19fadc985b4036b762c451acbedd4f5c",
+      "commit_date": "2026-10-11",
+      "license": "BSD-3-Clause",
+      "shallow": true,
+      "role": "cross-language-reference"
+    },
+    {
+      "name": "node_exporter",
+      "path": "references/node_exporter",
+      "url": "https://github.com/prometheus/node_exporter.git",
+      "branch": "master",
+      "commit": "638ec72c3ae829810b0617b6ba21626752a50237",
+      "commit_date": "2026-10-10",
+      "license": "Apache-2.0",
+      "shallow": true,
+      "role": "cross-language-reference"
+    },
+    {
+      "name": "1panel",
+      "path": "references/1panel",
+      "url": "https://github.com/1Panel-dev/1Panel.git",
+      "branch": "dev-v2",
+      "commit": "1ecd4f7f0c24eb1381f682844fc6c7678e84b0e9",
+      "commit_date": "2026-10-13",
+      "license": "GPL-3.0",
+      "shallow": true,
+      "role": "cross-language-reference"
+    },
+    {
+      "name": "sysinfo",
+      "path": "references/sysinfo",
+      "url": "https://github.com/GuillaumeGomez/sysinfo.git",
+      "branch": "main",
+      "commit": "515e40d86be11dd9ffb4aa073888eb0a03f4dc0b",
+      "commit_date": "2026-10-09",
+      "license": "MIT",
+      "shallow": true,
+      "role": "rust-primary"
+    },
+    {
+      "name": "dufs",
+      "path": "references/dufs",
+      "url": "https://github.com/sigoden/dufs.git",
+      "branch": "main",
+      "commit": "158d782aeea490e7cf6dfc99c4ffa777bbec69a5",
+      "commit_date": "2026-10-13",
+      "license": "MIT OR Apache-2.0",
+      "shallow": true,
+      "role": "rust-primary"
+    },
+    {
+      "name": "bottom",
+      "path": "references/bottom",
+      "url": "https://github.com/ClementTsang/bottom.git",
+      "branch": "main",
+      "commit": "7d65d62c8310f592727e6a142007f761504c2c8b",
+      "commit_date": "2026-10-03",
+      "license": "MIT",
+      "shallow": true,
+      "role": "rust-primary"
+    },
+    {
+      "name": "below",
+      "path": "references/below",
+      "url": "https://github.com/facebookincubator/below.git",
+      "branch": "main",
+      "commit": "bbddf87047e6e548527ab6331af9ad2f610482d8",
+      "commit_date": "2026-10-12",
+      "license": "Apache-2.0",
+      "shallow": true,
+      "role": "rust-primary"
+    }
+  ]
+}

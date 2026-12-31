@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-meta="meta.title.home">Bot VM Ops — 给 Bot 主机的轻量 Linux 运维面板</title>
+  <meta name="description" data-i18n-meta="meta.desc.home" content="Bot VM Ops：面向 Bot 托管环境的轻量 Linux 监控与管理工具。单二进制，本机 SQLite，Web + CLI。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="i18n.js" defer></script>
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Bot VM Ops</a>
+      <nav class="nav-links" data-i18n-attr="aria-label:nav.main" aria-label="主导航">
+        <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <div class="nav-cta">
+        <div class="lang-switch" data-lang-switch></div>
+        <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-copy">
+          <h1>Bot VM Ops</h1>
+          <p class="headline" data-i18n="home.headline">给 Bot 主机的轻量 Linux 运维面板</p>
+          <p class="lede" data-i18n="home.lede">实时监控、历史趋势、授权文件管理、Bot 诊断；JSON CLI 与 Skill 给 Agent 用。一个 Rust 二进制，跑在 Linux x86_64 / ARM64。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+            <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer" data-i18n="nav.viewGithub">查看 GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stage">
+        <div class="hero-stage-frame" data-i18n-attr="aria-label:home.mockLabel" aria-label="产品界面示意">
+          <div class="console-mock">
+            <aside class="console-side">
+              <div class="mini-brand"><span class="dot"></span>Bot VM Ops</div>
+              <div class="console-nav">
+                <span class="on" data-i18n="home.mock.live">实时监控</span>
+                <span data-i18n="home.mock.history">历史</span>
+                <span data-i18n="home.mock.processes">进程</span>
+                <span>Bot</span>
+                <span data-i18n="home.mock.files">文件</span>
+                <span data-i18n="home.mock.audit">审计</span>
+              </div>
+            </aside>
+            <div class="console-main">
+              <div class="console-top">
+                <h2 data-i18n="home.mock.live">实时监控</h2>
+                <small data-i18n="home.mock.connected">本机 · 127.0.0.1:9876 · 已连接</small>
+              </div>
+              <div class="metric-row">
+                <div class="metric"><label>CPU</label><strong>23.4%</strong><div class="bar"><i style="width:23%"></i></div></div>
+                <div class="metric"><label data-i18n="home.mock.memory">内存</label><strong>61%</strong><div class="bar"><i style="width:61%"></i></div></div>
+                <div class="metric"><label data-i18n="home.mock.netIn">网络入</label><strong>1.2 MB/s</strong><div class="bar"><i style="width:34%"></i></div></div>
+                <div class="metric"><label data-i18n="home.mock.procs">进程</label><strong>186</strong><div class="bar"><i style="width:48%"></i></div></div>
+              </div>
+              <div class="chart-row">
+                <div class="chart-card">
+                  <header><span data-i18n="home.mock.cpuTrend">CPU 趋势</span><span data-i18n="home.mock.last5">最近 5 分钟</span></header>
+                  <svg class="spark" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline fill="none" stroke="#0f9485" stroke-width="2.2" points="0,70 20,62 40,66 60,48 80,52 100,40 120,44 140,28 160,36 180,30 200,42 220,34 240,38 260,24 280,32 300,26 320,30" />
+                    <polyline fill="rgba(15,148,133,0.12)" stroke="none" points="0,96 0,70 20,62 40,66 60,48 80,52 100,40 120,44 140,28 160,36 180,30 200,42 220,34 240,38 260,24 280,32 300,26 320,30 320,96" />
+                  </svg>
+                </div>
+                <div class="chart-card">
+                  <header><span data-i18n="home.mock.memTrend">内存趋势</span><span>RSS</span></header>
+                  <svg class="spark" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline fill="none" stroke="#438fc2" stroke-width="2.2" points="0,55 40,52 80,50 120,48 160,46 200,44 240,42 280,40 320,38" />
+                    <polyline fill="rgba(67,143,194,0.12)" stroke="none" points="0,96 0,55 40,52 80,50 120,48 160,46 200,44 240,42 280,40 320,38 320,96" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="home.capsTitle">能做什么</h2>
+          <p data-i18n="home.capsLede">围绕 Bot 主机运维的最小完整集合：看得见资源，管得了文件，查得清 Bot，还能让 Agent 自己调用。</p>
+        </div>
+        <div class="cap-grid">
+          <article class="cap"><h3 data-i18n="home.cap.live.title">实时监控</h3><p data-i18n="home.cap.live.body">CPU、内存、网络、磁盘与进程；WebSocket 推送，浏览器关掉后采样仍继续。</p></article>
+          <article class="cap"><h3 data-i18n="home.cap.history.title">历史趋势</h3><p data-i18n="home.cap.history.body">本机 SQLite 分层聚合，峰值可查；不是把数据丢到别人的云上。</p></article>
+          <article class="cap"><h3 data-i18n="home.cap.files.title">文件管理</h3><p data-i18n="home.cap.files.body">授权根目录内浏览、传输、编辑；图片、视频、PDF、Markdown、Office 预览留在本机。</p></article>
+          <article class="cap"><h3 data-i18n="home.cap.bots.title">Bot 运维</h3><p data-i18n="home.cap.bots.body">注册表、资源、有界日志与诊断证据；面向 Grok Bot 等托管环境。</p></article>
+          <article class="cap"><h3 data-i18n="home.cap.agent.title">Agent CLI / Skill</h3><p data-i18n="home.cap.agent.body">稳定 JSON 写 stdout；仓库 Skill 复用本机鉴权，方便 Agent 调用。</p></article>
+          <article class="cap"><h3 data-i18n="home.cap.binary.title">单二进制</h3><p data-i18n="home.cap.binary.body">Rust 内嵌 Vue；Linux x86_64 / aarch64，免 sudo 可装到用户目录。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="install-band">
+          <div>
+            <h2 data-i18n="home.installTitle">默认给 Agent 装好就用</h2>
+            <p data-i18n="home.installLede">Prompt 只装 CLI + Skill，再用 Skill 里的 Setup 启服务；仍绑定 127.0.0.1。人要远程看面板时走 Cloudflare Tunnel。</p>
+            <a class="btn btn-primary" href="get-started.html#agent" data-i18n="home.installCta">复制 Agent Prompt</a>
+          </div>
+          <pre class="code-block"><span class="comment" data-i18n="home.installComment"># 打开快速开始 → For Agent → 一键复制 Prompt</span>
+<span class="comment" data-i18n="home.installComment2"># 装 CLI → 装 Skill → 按 Skill Setup 启用</span>
+https://ops.example.com/get-started#agent</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split-2">
+        <div>
+          <div class="section-head">
+            <h2 data-i18n="home.audienceTitle">为谁设计</h2>
+            <p data-i18n="home.audienceLede">不是通用云厂商控制台，是给「主机上跑着 Bot」的人。</p>
+          </div>
+          <ul class="audience">
+            <li data-i18n="home.audience.1">在云主机里跑 Grok Bot / Agent，需要本机面板的人</li>
+            <li data-i18n="home.audience.2">要看资源、翻授权目录、查 Bot 日志的人</li>
+            <li data-i18n="home.audience.3">希望用 JSON CLI / Skill 让 Agent 自管环境的人</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-head">
+            <h2 data-i18n="home.newsTitle">最新动态</h2>
+            <p data-i18n="home.newsLede">版本以仓库与 Release 为准。</p>
+          </div>
+          <div class="news">
+            <span class="version-badge" data-i18n="home.news.badge">当前 v__VERSION__</span>
+            <div>
+              <ul>
+                <li data-i18n="home.news.1">保护凭据与运行时路径，加固 HTML 预览与登录审计</li>
+                <li data-i18n="home.news.2">本机 Review Packs 与媒体 / Markdown 预览</li>
+                <li data-i18n="home.news.3">CLI 管理授权根目录；Grok per-agent 发现修复</li>
+              </ul>
+              <a class="more" href="changelog.html" data-i18n="home.news.more">查看全部更新 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="cta-final">
+          <h2 data-i18n="home.ctaTitle">在你的 Bot 主机上跑起来</h2>
+          <p data-i18n="home.ctaLede">开源 Apache-2.0。装完打开本机面板，或把 CLI 交给 Agent。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+            <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">Star on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>© Bot VM Ops · Apache-2.0 · v__VERSION__</div>
+      <div class="footer-links">
+        <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/design.md" target="_blank" rel="noreferrer" data-i18n="nav.design">设计文档</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

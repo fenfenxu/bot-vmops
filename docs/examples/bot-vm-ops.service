@@ -1,0 +1,16 @@
+[Unit]
+Description=Bot VM Ops console
+After=network.target
+
+[Service]
+Type=simple
+# Change the binary path if you did not install to ~/.local/bin
+ExecStart=%h/.local/bin/bot-vm-ops serve --file-root %h
+Restart=on-failure
+RestartSec=3
+# Optional: public origin and review-link base for a tunnel
+# Environment=BOT_REVIEW_PUBLIC_BASE=https://ops.example.com
+# ExecStart=%h/.local/bin/bot-vm-ops serve --file-root %h --web-origin https://ops.example.com
+
+[Install]
+WantedBy=default.target

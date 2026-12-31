@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  # Feature-branch pushes do not start CI. Open a PR or run workflow_dispatch.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Push, pull_request, and workflow_dispatch for one branch share a group
+# (head_ref on pull_request, ref_name otherwise). cancel-in-progress drops
+# queued and running CI so only the newest run for that ref remains.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  # 轻量 Linux 编译检查：macOS 本地开发看不到 cfg(target_os = "linux") 代码的
+  # 编译错误（2026-10-17 v0.3.2 发布因此被卡）。跟随上面的触发器：
+  # main 的 push、任意 PR、workflow_dispatch。
+  linux-check:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Ensure rustup
+        run: sh scripts/ensure_rustup.sh
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ runner.arch }}-linux-check-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-linux-check-
+      - name: Ensure musl C compiler for bundled SQLite
+        run: sh scripts/ensure_linux_cc.sh --target x86_64-unknown-linux-musl
+      - name: Install pinned Rust toolchain and target
+        run: |
+          rustup show
+          rustup target add x86_64-unknown-linux-musl
+      - name: Build embedded frontend for Cargo checks
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+      - name: Check Linux compilation including cfg-gated code
+        run: sh scripts/cargo.sh check --locked --all-targets --target x86_64-unknown-linux-musl
+
+  # 真实二进制 + 无头 Chromium。与 linux-check / check 独立，失败不影响它们的步骤。
+  e2e:
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Ensure rustup
+        run: sh scripts/ensure_rustup.sh
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ runner.arch }}-e2e-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-e2e-
+      - name: Ensure host C compiler
+        run: sh scripts/ensure_linux_cc.sh --host-cc --target x86_64-unknown-linux-musl
+      - name: Install ffmpeg for preview fixtures
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+      - name: Install Playwright Chromium
+        run: |
+          npm --prefix web ci
+          npx --prefix web playwright install --with-deps chromium
+      - name: Browser end-to-end
+        run: node scripts/e2e.mjs
+      - name: Upload end-to-end report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: .artifacts/e2e/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 3
+
+  # 全量双架构验证只在 PR、main push、手动触发时跑。功能分支 push 不会进入本工作流。
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    uses: ./.github/workflows/linux.yml

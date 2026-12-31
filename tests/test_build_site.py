@@ -1,0 +1,110 @@
+"""Regression tests for the product-site build script."""
+
+from __future__ import annotations
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_build_site():
+    path = ROOT / "scripts" / "build_site.py"
+    spec = importlib.util.spec_from_file_location("build_site", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class BuildSiteTests(unittest.TestCase):
+    def test_parse_changelog_and_build_dist(self) -> None:
+        mod = load_build_site()
+        entries = mod.parse_changelog(limit=3)
+        self.assertGreaterEqual(len(entries), 1)
+        self.assertIn("version", entries[0])
+        self.assertTrue(entries[0]["subsections"])
+        zh_entries = mod.parse_changelog(mod.CHANGELOG_ZH, limit=3)
+        self.assertEqual(
+            [e["version"] for e in entries],
+            [e["version"] for e in zh_entries],
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            original = mod.DIST
+            try:
+                mod.DIST = dist
+                out = mod.build()
+                self.assertEqual(out, dist)
+                index = (dist / "index.html").read_text(encoding="utf-8")
+                product = (dist / "product.html").read_text(encoding="utf-8")
+                get_started = (dist / "get-started.html").read_text(encoding="utf-8")
+                changelog = (dist / "changelog.html").read_text(encoding="utf-8")
+                self.assertNotIn("__VERSION__", index)
+                self.assertNotIn("__CHANGELOG_BODY__", changelog)
+                self.assertIn("Bot VM Ops", index)
+                self.assertTrue((dist / "styles.css").is_file())
+                self.assertTrue((dist / "i18n.js").is_file())
+                i18n = (dist / "i18n.js").read_text(encoding="utf-8")
+                self.assertNotIn("__VERSION__", i18n)
+                self.assertIn('data-lang-switch', index)
+                self.assertIn("i18n.js", index)
+                self.assertIn('data-locale-show="en"', changelog)
+                self.assertIn('data-locale-show="zh-CN"', changelog)
+                self.assertIn("start.docsHtml", get_started)
+                self.assertIn("changelog.footerHtml", changelog)
+                self.assertIn("product.archDiagram", product)
+                version = mod.read_version()
+                self.assertIn(version, index)
+                self.assertIn(entries[0]["version"], changelog)
+                for page, text in (
+                    ("index", index),
+                    ("product", product),
+                    ("get-started", get_started),
+                ):
+                    self.assertNotRegex(
+                        text,
+                        r"\bMCP\b",
+                        msg=f"{page}.html must not advertise MCP",
+                    )
+                    self.assertNotIn("bot-vm-ops mcp", text)
+            finally:
+                mod.DIST = original
+
+    def test_changelog_locale_windows_must_match(self) -> None:
+        mod = load_build_site()
+        with self.assertRaises(SystemExit):
+            mod.render_changelog_locales(
+                [{"version": "1.0.0", "date": "", "subsections": []}],
+                [{"version": "0.9.0", "date": "", "subsections": []}],
+            )
+
+    def test_unresolved_placeholder_fails(self) -> None:
+        mod = load_build_site()
+        with self.assertRaises(SystemExit):
+            mod.substitute("hello __MISSING__", {"VERSION": "1.0.0"})
+
+
+    def test_agent_prompt_defers_to_skill_setup(self) -> None:
+        skill = (ROOT / "skills" / "bot-vm-ops" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("## Setup", skill)
+        self.assertIn("bot-vm-ops health --json", skill)
+        self.assertIn("bot-vm-ops serve", skill)
+
+        source = (ROOT / "site" / "get-started.html").read_text(encoding="utf-8")
+        start = source.index('id="agent-setup-prompt"')
+        end = source.index("</pre>", start)
+        prompt = source[start:end]
+        self.assertIn("安装 CLI", prompt)
+        self.assertIn("安装 Skill", prompt)
+        self.assertIn("Setup", prompt)
+        # Keep the pasteable Prompt short; serve/health details live in the Skill.
+        self.assertNotIn("tunnel-token", prompt)
+        self.assertNotIn("--file-root /workspace", prompt)
+        self.assertLess(len(prompt), 1200)
+
+if __name__ == "__main__":
+    unittest.main()

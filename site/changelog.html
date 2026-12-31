@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-meta="meta.title.changelog">更新说明 — Bot VM Ops</title>
+  <meta name="description" data-i18n-meta="meta.desc.changelog" content="Bot VM Ops 版本更新说明，内容来自仓库 CHANGELOG.md。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="i18n.js" defer></script>
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Bot VM Ops</a>
+      <nav class="nav-links" data-i18n-attr="aria-label:nav.main" aria-label="主导航">
+        <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a class="is-active" href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <div class="nav-cta">
+        <div class="lang-switch" data-lang-switch></div>
+        <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <h1 data-i18n="changelog.title">更新说明</h1>
+        <p data-i18n="changelog.lede">内容由构建脚本从仓库 CHANGELOG.md 生成，避免与 Release 漂移。</p>
+        <p style="margin-top:16px"><span class="version-badge" data-i18n="changelog.badge">推荐安装 v__RECOMMENDED_VERSION__</span></p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:8px">
+      <div class="wrap">
+        __CHANGELOG_BODY__
+        <p style="margin-top:28px;color:var(--muted)" data-i18n="changelog.footerHtml" data-i18n-html>完整历史见 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">CHANGELOG.md</a> 与 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/CHANGELOG.zh-CN.md" target="_blank" rel="noreferrer">CHANGELOG.zh-CN.md</a>，以及 <a href="https://github.com/fenfenxu/bot-vm-ops/releases" target="_blank" rel="noreferrer">GitHub Releases</a>。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>© Bot VM Ops · Apache-2.0 · v__VERSION__</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">首页</a>
+        <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

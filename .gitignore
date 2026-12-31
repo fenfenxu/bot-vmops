@@ -1,0 +1,37 @@
+# Independent upstream source checkouts; keep the research notes and manifest.
+/references/1panel/
+/references/beszel/
+/references/filebrowser-quantum/
+/references/gopsutil/
+/references/node_exporter/
+/references/sysinfo/
+/references/dufs/
+/references/bottom/
+/references/below/
+/target/
+/npm/node_modules/
+/bin/bot-vm-ops
+/.cache/
+/data/
+
+# Local tooling, dependency caches, build products and verification evidence.
+/.cache/
+/.artifacts/
+/.agent-browser-home/
+/target/
+/verification-evidence-*/
+/web/node_modules/
+/web/dist/
+/web/test-results/
+/web/playwright-report/
+/web/blob-report/
+/site/dist/
+/site/node_modules/
+__pycache__/
+*.pyc
+
+# Local agent skills synced from external toolchains.
+/.agents/skills/
+
+# Sample files for local testing.
+/docs/sample-files/

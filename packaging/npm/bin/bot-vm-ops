@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+# npm links this launcher into its bin directory. Resolve that link before
+# locating the helper. Node exits before exec; only the native service remains.
+launcher=$0
+case "$launcher" in
+    */*) ;;
+    *) launcher=$(command -v "$launcher") ;;
+esac
+links=0
+while [ -L "$launcher" ]; do
+    links=$((links + 1))
+    [ "$links" -le 40 ] || { echo 'bot-vm-ops: launcher symlink loop' >&2; exit 1; }
+    link=$(readlink "$launcher")
+    case "$link" in
+        /*) launcher=$link ;;
+        *) launcher=$(dirname "$launcher")/$link ;;
+    esac
+done
+launcher_dir=$(CDPATH= cd -- "$(dirname "$launcher")" && pwd -P)
+if [ "${1:-}" = update ]; then
+    shift
+    exec node "$launcher_dir/../update.cjs" "$@"
+fi
+binary=$(node "$launcher_dir/../resolve-binary.cjs")
+exec "$binary" "$@"

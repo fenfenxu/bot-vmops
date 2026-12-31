@@ -1,0 +1,122 @@
+name: Build and verify Linux binaries
+
+on:
+  workflow_call:
+
+# Concurrency stays on the caller. check.yml cancels stale CI runs.
+# release.yml keeps cancel-in-progress false and a per-tag group; this
+# reusable workflow must not declare its own cancel-in-progress.
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x86_64
+            target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+          - architecture: aarch64
+            target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ensure rustup
+        run: sh scripts/ensure_rustup.sh
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.architecture }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.architecture }}-
+      - name: Ensure host and musl C compilers
+        env:
+          TARGET: ${{ matrix.target }}
+        run: sh scripts/ensure_linux_cc.sh --host-cc --target "$TARGET"
+      - name: Install pinned Rust toolchain and target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup show
+          rustup target add "$TARGET"
+      - name: Prepare locked dependencies
+        run: make deps
+      - name: Verify application on native Linux
+        if: matrix.architecture == 'x86_64'
+        run: make verify-app
+      - name: Test usage skills
+        if: matrix.architecture == 'x86_64'
+        run: make test-skills
+      - name: Run CLI behavioral tests
+        if: matrix.architecture == 'x86_64'
+        run: make test-cli
+      - name: Build embedded frontend and release application
+        run: make build
+      - name: Build static Linux binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: sh scripts/build_linux.sh --target "$TARGET"
+      - name: Verify offline installation or cross-compiled ELF
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          host=$(uname -m)
+          case "$host" in
+            amd64) host=x86_64 ;;
+            arm64) host=aarch64 ;;
+          esac
+          binary="target/$TARGET/release/bot-vm-ops"
+          if [ "$host" = "${{ matrix.architecture }}" ]; then
+            python3 scripts/smoke_distribution.py --binary "$binary"
+          else
+            python3 scripts/smoke_distribution.py --binary "$binary" \
+              --elf-only --architecture "${{ matrix.architecture }}"
+          fi
+      - name: Collect dependency license notices
+        run: python3 scripts/collect_notices.py --output .artifacts/linux/THIRD_PARTY_NOTICES.txt
+      - name: Stage verified binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p .artifacts/linux
+          cp "target/$TARGET/release/bot-vm-ops" .artifacts/linux/bot-vm-ops
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: linux-${{ matrix.architecture }}
+          path: .artifacts/linux/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 3
+      - name: Retain verification evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence-${{ matrix.architecture }}
+          path: |
+            .artifacts/verify/
+            .artifacts/monitor/
+            .artifacts/distribution/
+          include-hidden-files: true
+          retention-days: 3

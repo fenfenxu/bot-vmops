@@ -1,0 +1,53 @@
+[package]
+name = "bot-vm-ops"
+version = "0.3.8"
+edition = "2024"
+rust-version = "1.95"
+description = "A lightweight single-host monitor with a JSON CLI"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "ws"] }
+clap = { version = "4", features = ["derive"] }
+cap-std = "=4.0.3"
+cap-fs-ext = "=4.0.3"
+futures-util = { version = "0.3", features = ["sink"] }
+getrandom = "0.3"
+include_dir = "0.7"
+libc = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream"] }
+rusqlite = { version = "=0.40.2", features = ["bundled", "hooks"] }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+subtle = "2"
+sysinfo = { version = "=0.39.6", default-features = false, features = ["system", "disk", "network"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "net", "signal", "sync", "time", "fs", "io-util", "process"] }
+tempfile = "3"
+tokio-util = { version = "0.7", features = ["io"] }
+
+[lints.clippy]
+# 机制就位：生产代码的 unwrap/expect 会直接崩服务进程（进程/文件/存储路径上代价高）。
+# 当前存量 62 处（clippy.toml 已豁免测试），清零后应升为 deny；此处先 allow 不阻塞现有验证。
+# 摸底命令：cargo clippy --offline --locked --all-targets
+unwrap_used = "allow"
+expect_used = "allow"
+
+[dev-dependencies]
+tokio-tungstenite = "0.29"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.dev]
+debug = 1
+incremental = false
+
+[profile.test]
+debug = 1
+incremental = false

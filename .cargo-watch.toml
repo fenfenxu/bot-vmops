@@ -1,0 +1,20 @@
+[watch]
+# Ignore directories that trigger unnecessary rebuilds
+ignore = [
+    "target/",
+    "web/dist/",
+    "web/node_modules/",
+    ".git/",
+    ".artifacts/",
+    "*.swp",
+    "*.swo",
+    "*~",
+]
+
+# Debounce: wait this long after last change before rebuilding
+# (prevents rapid-fire rebuilds when saving multiple files)
+debounce = "500ms"
+
+[watch.clear-screen]
+# Clear terminal before each rebuild for readability
+clear = true

@@ -1,0 +1,93 @@
+name: Stranger smoke
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup default 1.99.0
+          rustc --version
+          cargo --version
+      - name: Build embedded frontend
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+      - name: Fetch locked Rust dependencies
+        run: cargo fetch --locked
+      - name: Build release binary
+        run: cargo build --offline --locked --release
+      - name: Run stranger smoke
+        run: python3 scripts/acceptance/stranger_smoke.py --binary target/release/bot-vm-ops --skip-build --output-dir .artifacts/smoke
+      - name: Upload smoke summary
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: stranger-smoke-linux
+          path: .artifacts/smoke/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 3
+
+  macos:
+    timeout-minutes: 45
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup default 1.99.0
+          rustc --version
+          cargo --version
+      - name: Build embedded frontend
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+      - name: Fetch locked Rust dependencies
+        run: cargo fetch --locked
+      - name: Build release binary
+        run: cargo build --offline --locked --release
+      - name: Run stranger smoke
+        run: python3 scripts/acceptance/stranger_smoke.py --binary target/release/bot-vm-ops --skip-build --output-dir .artifacts/smoke
+      - name: Upload smoke summary
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: stranger-smoke-macos
+          path: .artifacts/smoke/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 3

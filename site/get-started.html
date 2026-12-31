@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-meta="meta.title.start">快速开始 — Bot VM Ops</title>
+  <meta name="description" data-i18n-meta="meta.desc.start" content="为 Agent 或人工安装 Bot VM Ops：CLI / Skill、Web 面板，以及用 Cloudflare Tunnel 做域名访问。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="i18n.js" defer></script>
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Bot VM Ops</a>
+      <nav class="nav-links" data-i18n-attr="aria-label:nav.main" aria-label="主导航">
+        <a href="product.html" data-i18n="nav.product">产品</a>
+        <a class="is-active" href="get-started.html" data-i18n="nav.start">快速开始</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <div class="nav-cta">
+        <div class="lang-switch" data-lang-switch></div>
+        <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <h1 data-i18n="start.title">快速开始</h1>
+        <p data-i18n="start.lede">默认面向 Agent：装 CLI + Skill，再按 Skill Setup 启用。人工看面板可用 Cloudflare Tunnel。推荐版本 v__RECOMMENDED_VERSION__。</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:8px">
+      <div class="wrap">
+        <div class="audience-switch" role="tablist" data-i18n-attr="aria-label:start.pathLabel" aria-label="安装路径">
+          <button type="button" class="audience-tab is-active" role="tab" aria-selected="true" data-audience="agent" id="tab-agent">For Agent</button>
+          <button type="button" class="audience-tab" role="tab" aria-selected="false" data-audience="human" id="tab-human">For Human</button>
+        </div>
+        <p class="audience-hint" id="audience-hint" data-i18n="start.hint.agent">Agent 路径：复制下方 Prompt → 装 CLI + Skill → 按 Skill Setup 启用。Web 面板可选。</p>
+
+        <div class="audience-panel is-active" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
+          <div class="copy-prompt" data-copy-root>
+            <div class="copy-prompt-head">
+              <div>
+                <h3 data-i18n="start.prompt.title">一键复制给 Agent 的 Prompt</h3>
+                <p data-i18n="start.prompt.lede">只做三件事：装 CLI → 装 Skill → 按 Skill 的 Setup 启用。细节与安全约束在 Skill 里，不塞进这段 Prompt。</p>
+              </div>
+              <button type="button" class="btn btn-primary copy-btn" data-copy-target="agent-setup-prompt" data-i18n="start.prompt.copy">复制 Prompt</button>
+            </div>
+            <pre class="code-block copy-prompt-body" id="agent-setup-prompt" tabindex="0">请在本机启用 Bot VM Ops，之后用它的 CLI / Skill 管理这台 Linux 主机。
+
+1) 安装 CLI：
+curl -fsSL https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh -o /tmp/bot-vm-ops-install.sh
+sh /tmp/bot-vm-ops-install.sh --bin-dir "$HOME/.local/bin"
+command -v bot-vm-ops || export PATH="$HOME/.local/bin:$PATH"
+bot-vm-ops --version
+
+2) 安装 Skill（把 --agent 换成你当前的 Agent，例如 codex）：
+npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes
+
+3) 打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 流程启动并探活服务；不要跳过 Setup 的约束。完成后用一两句话汇报结果。</pre>
+            <p class="copy-status" data-copy-status hidden aria-live="polite">已复制</p>
+          </div>
+
+          <details class="ref-steps">
+            <summary>命令拆解（可选对照）</summary>
+            <div class="steps">
+              <article class="step">
+                <div>
+                  <h3>安装 CLI</h3>
+                  <p>Linux x86_64 / ARM64。需要 curl。</p>
+                  <pre class="code-block"><span class="prompt">$</span> sh /tmp/bot-vm-ops-install.sh --bin-dir "$HOME/.local/bin"</pre>
+                </div>
+              </article>
+              <article class="step">
+                <div>
+                  <h3>安装 Skill</h3>
+                  <p>需要 Node.js/npm。把 <code>--agent</code> 换成当前 Agent。</p>
+                  <pre class="code-block"><span class="prompt">$</span> npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes</pre>
+                </div>
+              </article>
+              <article class="step">
+                <div>
+                  <h3>按 Skill Setup 启用</h3>
+                  <p>启动、探活、汇报都在 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md → Setup</a>。默认服务仍是 <code>127.0.0.1:9876</code>。</p>
+                </div>
+              </article>
+              <article class="step">
+                <div>
+                  <h3>可选：给人开 Web（Cloudflare Tunnel）</h3>
+                  <p>公网域名指到 <code>http://127.0.0.1:9876</code>，并用 <code>--web-origin</code>。详见下方 Tunnel 一节；Setup 不会替你裸暴露端口。</p>
+                </div>
+              </article>
+            </div>
+          </details>
+        </div>
+
+        <div class="audience-panel" id="panel-human" role="tabpanel" aria-labelledby="tab-human" hidden>
+          <div class="steps">
+            <article class="step">
+              <div>
+                <h3>安装到用户目录</h3>
+                <p>Linux x86_64 / ARM64。无需 sudo、Rust 或 Docker。</p>
+                <pre class="code-block"><span class="prompt">$</span> curl -fsSL https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh -o /tmp/install.sh
+<span class="prompt">$</span> sh /tmp/install.sh
+<span class="prompt">$</span> bot-vm-ops --version</pre>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>启动服务</h3>
+                <p>默认 <code>127.0.0.1:9876</code>。同机浏览器可先打开本机地址自测；跨机访问请走 Tunnel，不要直接把端口暴露到公网。</p>
+                <pre class="code-block"><span class="prompt">$</span> bot-vm-ops serve
+<span class="comment"># 本机自测</span>
+http://127.0.0.1:9876</pre>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>用 Cloudflare Tunnel 做域名访问</h3>
+                <p>本机绑定解决不了「另一台设备 / 手机浏览器怎么打开」。推荐 Cloudflare Tunnel：账号 → Tunnel → 域名指到本机服务。</p>
+                <ol class="guide-list">
+                  <li>注册并登录 <a href="https://dash.cloudflare.com/" target="_blank" rel="noreferrer">Cloudflare</a>，把域名接入（或用账号提供的试用域名）。</li>
+                  <li>Zero Trust → Networks → Tunnels → Create：生成安装命令或 token（保存到本机文件，权限 600，勿贴进聊天）。</li>
+                  <li>在跑 <code>bot-vm-ops</code> 的机器安装 <code>cloudflared</code>，用 token 常驻运行 Tunnel。</li>
+                  <li>Public Hostname：例如 <code>ops.example.com</code> → Service <code>http://127.0.0.1:9876</code>。</li>
+                  <li>重启服务时带上公开 Origin（须与浏览器地址栏完全一致，含 <code>https</code>）：</li>
+                </ol>
+                <pre class="code-block"><span class="prompt">$</span> bot-vm-ops serve --web-origin https://ops.example.com</pre>
+                <p class="step-note">登录用配置目录里的 token 文件内容；不要提交或截图 token。<code>CF-Connecting-IP</code> 会被用于登录限流。</p>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>打开面板并登录</h3>
+                <p>浏览器打开你的 HTTPS 域名（或本机 <code>http://127.0.0.1:9876</code>），粘贴 token 登录。侧栏可进实时监控、历史、进程、Bot、文件、审计。</p>
+                <pre class="code-block"><span class="comment"># 默认 token 路径示例（XDG）；只读取，不要打印到日志</span>
+~/.config/bot-vm-ops/token</pre>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tunnel">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>用 Cloudflare Tunnel 做域名访问</h2>
+          <p>解决「服务已起来，但只能本机看」的问题。服务继续听 127.0.0.1；公网只走 Cloudflare 边缘到 Tunnel。</p>
+        </div>
+        <div class="cap-grid tunnel-grid">
+          <article class="cap">
+            <h3>1. 账号与域名</h3>
+            <p>注册 Cloudflare，把域名 DNS 交由 Cloudflare 代理（橙云）。没有自有域名时，先用 Cloudflare 文档中的试用 / 快速隧道方案验证连通，再生产环境再绑正式域名。</p>
+          </article>
+          <article class="cap">
+            <h3>2. 创建 Tunnel</h3>
+            <p>Dashboard → Zero Trust → Tunnels。创建后得到安装命令或 token。把 token 写到本机文件（如 <code>data/tunnel-token</code>），权限 600；进程用 <code>cloudflared tunnel run --token-file …</code> 常驻。</p>
+          </article>
+          <article class="cap">
+            <h3>3. 主机名映射</h3>
+            <p>Public Hostname 指到 <code>http://127.0.0.1:9876</code>（或你改过的本机端口）。DNS CNAME 一般由 Tunnel 自动写入。</p>
+          </article>
+          <article class="cap">
+            <h3>4. 对齐 Origin</h3>
+            <p><code>serve --web-origin https://你的域名</code> 必须与浏览器 Origin 完全一致，否则会话 / CSRF 会失败。改域名或协议后需重启服务。</p>
+          </article>
+        </div>
+        <pre class="code-block" style="margin-top:22px"><span class="comment"># 示意：token 文件勿泄露；路径按你的机器调整</span>
+<span class="prompt">$</span> cloudflared tunnel --no-autoupdate run --token-file "$HOME/.config/bot-vm-ops/tunnel-token"
+<span class="prompt">$</span> bot-vm-ops serve --web-origin https://ops.example.com</pre>
+        <p class="step-note" style="margin-top:14px">产品站本身在 <a href="https://ops.example.com/">ops.example.com</a>。你自己的面板域名请另建 Tunnel 主机名，不要覆盖别人的映射。</p>
+      </div>
+    </section>
+
+    <section class="section" id="next" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>接下来怎么用</h2>
+          <p>装完只是开始。按角色继续：人看 Web，Agent 走 Skill / CLI。</p>
+        </div>
+        <div class="guide-cards">
+          <article class="guide-card">
+            <h3>查看 Web 面板</h3>
+            <p>登录后从侧栏进入：实时监控、历史趋势、进程、Bot、授权目录文件、审计。文件与危险操作有二次确认；不可读指标会标 unavailable，不会假装成 0。</p>
+            <ul>
+              <li>本机：<code>http://127.0.0.1:9876</code></li>
+              <li>远程：你的 Tunnel HTTPS 域名 + 匹配的 <code>--web-origin</code></li>
+              <li>Token：配置目录中的文件，勿提交仓库</li>
+            </ul>
+          </article>
+          <article class="guide-card">
+            <h3>使用 Skills</h3>
+            <p>仓库 <code>skills/bot-vm-ops/</code> 含 <strong>Setup</strong>（启服务 / 探活）与日常 Inspect / Change 约定。</p>
+            <pre class="code-block"><span class="comment"># 只装 Skill（CLI 已存在时）</span>
+<span class="prompt">$</span> npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes</pre>
+            <p>说明见 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>。首次启用先走 Setup；之后先 <code>health --json</code>，再查系统 / Bot；改文件前确认路径在已授权根内。</p>
+          </article>
+          <article class="guide-card">
+            <h3>CLI</h3>
+            <p>JSON 写 stdout、日志写 stderr。常用只读命令：</p>
+            <pre class="code-block"><span class="prompt">$</span> bot-vm-ops doctor --json
+<span class="prompt">$</span> bot-vm-ops processes list --sort memory --limit 20 --json
+<span class="prompt">$</span> bot-vm-ops bots diagnose &lt;id&gt; --from &lt;ms&gt; --to &lt;ms&gt; --json</pre>
+            <p>日常优先走 CLI / Skill；不要把任意 shell 当替代品。</p>
+          </article>
+        </div>
+        <p style="margin-top:28px;color:var(--muted)" data-i18n="start.docsHtml" data-i18n-html>更细的分发与平台说明见 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/docs/distribution.md" target="_blank" rel="noreferrer">docs/distribution.md</a>。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>© Bot VM Ops · Apache-2.0 · v__VERSION__</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">首页</a>
+        <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新</a>
+        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll(".audience-tab"));
+      var panels = {
+        agent: document.getElementById("panel-agent"),
+        human: document.getElementById("panel-human")
+      };
+      var hint = document.getElementById("audience-hint");
+      var hints = {
+        agent: "start.hint.agent",
+        human: "start.hint.human"
+      };
+
+      function t(key, fallback) {
+        try {
+          if (window.BotVmOpsI18n && typeof window.BotVmOpsI18n.t === "function") {
+            return window.BotVmOpsI18n.t(key) || fallback || key;
+          }
+        } catch (err) {}
+        return fallback || key;
+      }
+
+      function show(audience) {
+        audience = audience === "human" ? "human" : "agent";
+        tabs.forEach(function (tab) {
+          var on = tab.getAttribute("data-audience") === audience;
+          tab.classList.toggle("is-active", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        Object.keys(panels).forEach(function (key) {
+          var panel = panels[key];
+          var on = key === audience;
+          panel.classList.toggle("is-active", on);
+          if (on) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "");
+        });
+        hint.setAttribute("data-i18n", hints[audience]);
+        hint.textContent = t(
+          hints[audience],
+          audience === "human"
+            ? "Human 路径：安装 → 启动 → Cloudflare Tunnel 域名访问 → 浏览器登录。再给 Agent 装 Skill。"
+            : "Agent 路径：复制下方 Prompt → 装 CLI + Skill → 按 Skill Setup 启用。Web 面板可选。"
+        );
+        if (history.replaceState) {
+          history.replaceState(null, "", audience === "agent" ? "#agent" : "#human");
+        }
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          show(tab.getAttribute("data-audience"));
+        });
+      });
+
+      var initial = (location.hash || "").replace(/^#/, "").toLowerCase();
+      show(initial === "human" ? "human" : "agent");
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          try {
+            if (!document.execCommand("copy")) reject(new Error("copy failed"));
+            else resolve();
+          } catch (err) {
+            reject(err);
+          } finally {
+            document.body.removeChild(area);
+          }
+        });
+      }
+
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-copy-target");
+          var el = document.getElementById(id);
+          if (!el) return;
+          var root = btn.closest("[data-copy-root]") || document;
+          var status = root.querySelector("[data-copy-status]");
+          copyText(el.textContent).then(function () {
+            btn.textContent = t("start.prompt.copied", "已复制");
+            if (status) {
+              status.hidden = false;
+              status.textContent = t("start.prompt.copiedStatus", "已复制到剪贴板，可直接粘贴给 Agent");
+            }
+            setTimeout(function () {
+              btn.textContent = t("start.prompt.copy", "复制 Prompt");
+              if (status) status.hidden = true;
+            }, 2000);
+          }).catch(function () {
+            btn.textContent = t("start.prompt.copyFail", "复制失败");
+            if (status) {
+              status.hidden = false;
+              status.textContent = t("start.prompt.copyFailStatus", "复制失败，请手动全选 Prompt 文本");
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

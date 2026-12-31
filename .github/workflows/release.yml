@@ -1,0 +1,293 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# One group per tag (refs/tags/vX.Y.Z). cancel-in-progress stays false so a
+# retry does not abort an in-progress release, and a different tag is a
+# different group so it is not cancelled either.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check tag matches application version
+        id: version
+        run: python3 scripts/release_version.py "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/linux.yml
+
+  package:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      GH_REPO: ${{ github.repository }}
+      NPM_PACKAGE_NAME: ${{ vars.NPM_PACKAGE_NAME || '@chufa/bot-vm-ops' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: linux-*
+          path: .artifacts/binaries
+      - name: Prepare versioned binaries, installer and checksums
+        run: |
+          python3 scripts/prepare_release.py \
+            --version "$RELEASE_VERSION" \
+            --package-name "$NPM_PACKAGE_NAME" --npm-public \
+            --repository "https://github.com/$GH_REPO" \
+            --notices .artifacts/binaries/linux-x86_64/THIRD_PARTY_NOTICES.txt \
+            --base-url "https://github.com/$GH_REPO/releases/download" \
+            --linux-x86_64 .artifacts/binaries/linux-x86_64/bot-vm-ops \
+            --linux-aarch64 .artifacts/binaries/linux-aarch64/bot-vm-ops \
+            --output .artifacts/release
+          cd .artifacts/release/assets
+          sha256sum --check SHA256SUMS
+      - name: Pack and inspect public npm tarballs
+        run: python3 scripts/npm_release.py --release-dir .artifacts/release
+      - name: Retain prepared release bundle
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ needs.version.outputs.version }}
+          path: .artifacts/release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  npm-install:
+    needs: [version, package]
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.version.outputs.version }}
+          path: .artifacts/release
+      - name: Install and run the release through npm on native Linux
+        run: python3 scripts/smoke_npm.py --release-dir .artifacts/release
+      - name: Retain npm installation evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-install-x86_64
+          path: |
+            .artifacts/npm/
+            .artifacts/monitor/
+          include-hidden-files: true
+          retention-days: 3
+
+  npm-publish:
+    needs: [version, package, npm-install]
+    # Set false only when intentionally publishing a GitHub-only release.
+    if: vars.NPM_PUBLISH_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure npm registry (token supports first publication)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          registry-url: https://registry.npmjs.org
+      - name: Install pinned npm with trusted publishing support
+        run: |
+          if npm install --global npm@11.21.0 --ignore-scripts; then
+            exit 0
+          fi
+          printf '%s\n' 'Global npm prefix is not writable; installing npm 11.21.0 into the runner home.' >&2
+          mkdir -p "$HOME/.local"
+          npm install --prefix "$HOME/.local" npm@11.21.0 --ignore-scripts
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.version.outputs.version }}
+          path: .artifacts/release
+      - name: Publish native packages before the launcher
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: ${{ github.event.repository.private && 'false' || 'true' }}
+        run: python3 scripts/npm_release.py --release-dir .artifacts/release --publish
+
+  npm-registry:
+    needs: [version, package, npm-publish]
+    if: vars.NPM_PUBLISH_ENABLED != 'false'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.version.outputs.version }}
+          path: .artifacts/release
+      - name: Verify the actual public registry installation
+        run: python3 scripts/smoke_npm.py --release-dir .artifacts/release --public-registry
+      - name: Retain public registry installation evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-registry-x86_64
+          path: |
+            .artifacts/npm/
+            .artifacts/monitor/
+          include-hidden-files: true
+          retention-days: 3
+
+  github-release:
+    needs: [version, package, npm-install, npm-publish, npm-registry]
+    if: >-
+      always() && needs.package.result == 'success' && needs.npm-install.result == 'success' &&
+      ((vars.NPM_PUBLISH_ENABLED == 'false' && needs.npm-publish.result == 'skipped' &&
+        needs.npm-registry.result == 'skipped') ||
+       (vars.NPM_PUBLISH_ENABLED != 'false' && needs.npm-publish.result == 'success' &&
+        needs.npm-registry.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NPM_PACKAGE_NAME: ${{ vars.NPM_PACKAGE_NAME || '@chufa/bot-vm-ops' }}
+      NPM_ENABLED: ${{ vars.NPM_PUBLISH_ENABLED != 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure GitHub CLI
+        run: sh scripts/ensure_gh.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.version.outputs.version }}
+          path: .artifacts/release
+      - name: Publish GitHub Release
+        run: |
+          cat > .artifacts/release-notes.md <<EOF
+          Linux x86_64 / ARM64 static binaries with the Web UI embedded.
+          Built on GitHub-hosted runners (ubuntu-latest for x86_64, ubuntu-24.04-arm for ARM64).
+          x86_64 passed application tests, offline installation, and an isolated
+          short service check in this workflow.
+          ARM64 is built as aarch64-unknown-linux-musl on a native ARM runner.
+          The workflow checks that static ELF and records ARM execution when the
+          host architecture matches. This does not establish long-term stability
+          or Grok Bot compatibility.
+
+          npm public registry publishing enabled for this run: $NPM_ENABLED.
+          When enabled, x86_64 also passed installation from the public registry
+          on a GitHub-hosted runner before this GitHub Release was published.
+
+          \`\`\`sh
+          npm install -g --prefix "\$HOME/.local/share/bot-vm-ops/npm" --include=optional --ignore-scripts $NPM_PACKAGE_NAME@$RELEASE_VERSION
+          "\$HOME/.local/share/bot-vm-ops/npm/bin/bot-vm-ops" update --check
+          "\$HOME/.local/share/bot-vm-ops/npm/bin/bot-vm-ops" update
+          \`\`\`
+
+          Restart the service after upgrading; keep tokens and application data
+          outside the npm prefix, for example "\$HOME/.local/share/bot-vm-ops/data".
+
+          For a public repository, install on Linux (no sudo, Node.js or Rust required):
+
+          \`\`\`sh
+          curl --fail --show-error --location --proto '=https' --proto-redir '=https' \\
+            https://github.com/$GH_REPO/releases/download/v$RELEASE_VERSION/install.sh \\
+            -o /tmp/bot-vm-ops-install.sh &&
+          sh /tmp/bot-vm-ops-install.sh
+          "\$HOME/.local/bin/bot-vm-ops" --version
+          \`\`\`
+
+          For a private repository, first authenticate GitHub CLI with an account
+          that can read this repository, then download and install offline:
+
+          \`\`\`sh
+          mkdir -p /tmp/bot-vm-ops-v$RELEASE_VERSION
+          gh release download v$RELEASE_VERSION --repo $GH_REPO \\
+            --pattern install.sh --pattern SHA256SUMS --pattern 'bot-vm-ops-v*-linux-*' \\
+            --dir /tmp/bot-vm-ops-v$RELEASE_VERSION &&
+          sh /tmp/bot-vm-ops-v$RELEASE_VERSION/install.sh \\
+            --asset-dir /tmp/bot-vm-ops-v$RELEASE_VERSION
+          \`\`\`
+
+          The installer selects the architecture, checks SHA-256 and installs only
+          the executable. Start the service separately with \`bot-vm-ops serve\`.
+          npm tarballs and their integrity manifest are retained in the workflow's
+          release artifact, including during first-publication bootstrapping.
+          EOF
+          if task_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft'); then
+            if [ "$task_draft" != true ]; then
+              echo 'Release is already published; use a new version instead of overwriting assets.' >&2
+              exit 1
+            fi
+            gh release upload "$GITHUB_REF_NAME" .artifacts/release/assets/* --clobber
+            gh release edit "$GITHUB_REF_NAME" \
+              --title "Bot VM Ops $RELEASE_VERSION" \
+              --notes-file .artifacts/release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" .artifacts/release/assets/* \
+              --verify-tag --draft \
+              --title "Bot VM Ops $RELEASE_VERSION" \
+              --notes-file .artifacts/release-notes.md
+          fi
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

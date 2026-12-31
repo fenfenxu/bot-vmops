@@ -1,0 +1,20 @@
+{
+  // Product marketing site (static assets only). Built into site/dist by `make site`.
+  // Deploy: `make site-deploy` (requires CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID).
+  "name": "bot-vm-ops-site",
+  "compatibility_date": "2026-11-02",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Example custom domain; set this at deploy time for your zone.
+  // "routes": [
+  //   {
+  //     "pattern": "ops.example.com",
+  //     "custom_domain": true
+  //   }
+  // ]
+}
