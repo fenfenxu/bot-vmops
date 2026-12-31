@@ -11,8 +11,14 @@ test('进程列表展开线程，并且只向本测试拉起的子进程发送 T
   fs.linkSync(info.sleeper, executable)
   const child = spawn(executable, [], { stdio: 'ignore' })
   try {
-    const comm = fs.readFileSync(`/proc/${child.pid}/comm`, 'utf8').trim()
-    expect(comm).toBe(name)
+    // spawn() returns after fork; comm stays "node" until exec finishes.
+    await expect.poll(() => {
+      try {
+        return fs.readFileSync(`/proc/${child.pid}/comm`, 'utf8').trim()
+      } catch {
+        return ''
+      }
+    }, { timeout: 5_000 }).toBe(name)
     await login(page)
     await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '进程监控' }).click()
     const search = page.locator('form.search-box')

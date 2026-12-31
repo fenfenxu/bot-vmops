@@ -51,17 +51,10 @@ CI 跑在 GitHub 托管 runner 上。一次通过只证明这次实际执行的 
 可用一条命令安装二进制和 Codex 用户级 Skill：
 
 ```sh
-set -eu
-install_dir="$(mktemp -d)"
-trap 'rm -rf "$install_dir"' EXIT
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
-  https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh \
-  -o "$install_dir/install.sh" && \
-sh "$install_dir/install.sh" --bin-dir "$HOME/.local/bin" && \
-npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes
+npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
 ```
 
-该流程需要 Linux x86_64 或 aarch64、curl、Node.js/npm 和公开的 GitHub 仓库。只安装 Skill 时运行 `npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes`。skills CLI 按 GitHub 仓库中的 `skills/` 目录发现技能；安装程序本身不负责启动 Bot VM Ops 服务。启动、探活与安全约束见 Skill 内的 **Setup** 节；产品站 For Agent Prompt 也是「装 CLI → 装 Skill → 按 Setup 启用」。
+该流程需要 Linux x86_64 或 aarch64、curl、Node.js/npm 和公开的 GitHub 仓库 `fenfenxu/bot-vmops`。skills CLI 按 GitHub 仓库中的 `skills/` 目录发现技能，并复制整个 Skill 目录（含 `scripts/install.sh`）。缺二进制时由 Skill Setup 运行自带安装器，从该仓库的 GitHub Release 下载并校验 SHA-256，再启动服务。产品站 For Agent Prompt 只要求安装 Skill 并按 Setup 完成安装与启用。
 
 默认公开包名是 `@chufa/bot-vm-ops`；当前已发布版本为 `0.2.0`，固定版本安装时应选择 registry 中实际存在的版本。
 

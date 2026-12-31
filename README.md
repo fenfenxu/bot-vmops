@@ -1,89 +1,65 @@
 # Bot VM Ops
 
-在自己的 Linux 机器上跑一个轻量运维控制台：看 CPU / 内存 / 磁盘 / 进程，管理授权目录里的文件，并把本机目录做成带有效期的审阅链接发给别人。服务默认只监听本机回环地址。
+在自己的 Linux 机器上跑一个轻量运维控制台：看 CPU / 内存 / 磁盘 / 进程，管理授权目录里的文件，并把本机目录做成带有效期的审阅链接发给别人。服务默认只监听本机回环地址。把下面这段话复制给你的 AI Agent，它会自己装好并启用。
 
 English: [README.en.md](README.en.md)
 
-> 控制台截图尚未放入本仓库。安装并登录后，浏览器打开 `http://127.0.0.1:9876` 即可看到实时总览、文件管理和审阅包页面。
+## 用 Agent 安装
 
-## 适合谁
+把下面整段复制给你正在用的 Agent（Codex、Claude Code、Cursor、Grok Bot 等）：
 
-- 在 Linux 主机或虚拟机上跑 Bot / Agent，需要看机器状态、翻工作目录、给别人发审阅链接。
-- 希望程序装在用户目录、用自己的普通用户运行，不需要 root。
-- 需要从手机或另一台电脑打开面板时，再自行加 SSH 转发或 Cloudflare Tunnel。
-
-已发布的安装包面向 **Linux x86_64 和 ARM64**。macOS 可用于从源码构建和开发验证；官方 npm 包与 GitHub Release 安装器目前只提供 Linux 二进制。
-
-## 安装
-
-三种方式任选其一。安装只放下程序，不会自动启动服务。请使用 GitHub Releases 或 npm 上的 **latest** 版本。
-
-### npm（需要 Node.js 18+）
-
-```sh
-npx --yes @chufa/bot-vm-ops --version
-npm install -g --include=optional --ignore-scripts @chufa/bot-vm-ops
-bot-vm-ops --version
+```
+请在这台 Linux 机器上安装并启用 Bot VM Ops。运行：npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
+然后打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 执行：若缺少 bot-vm-ops 二进制，用 Skill 自带的 scripts/install.sh 安装；接着启动服务、完成初始配置并做健康检查。完成后用一两句话汇报结果。不要打印登录 token，也不要读取 token 文件内容。
 ```
 
-装到用户目录、避免改系统全局 prefix：
+Skill 会自己下载 Linux 二进制、校验 SHA-256、装到用户目录、启动服务并探活。不需要 sudo，也不需要你再单独装一遍 CLI。
 
-```sh
-npm install -g --prefix "$HOME/.local" --include=optional --ignore-scripts @chufa/bot-vm-ops
-"$HOME/.local/bin/bot-vm-ops" --version
-```
+已发布安装包面向 **Linux x86_64 和 ARM64**。公开仓库 `fenfenxu/bot-vmops` 上线并发布 Release 之后，上述 Prompt 才能从 GitHub 拉到 Skill 和二进制。
 
-### GitHub Release 安装器（不需要 Node、Rust 或 Docker）
+## 通过 Agent 使用
 
-```sh
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
-  https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh \
-  -o /tmp/bot-vm-ops-install.sh
-sh /tmp/bot-vm-ops-install.sh
-"$HOME/.local/bin/bot-vm-ops" --version
-```
+装好之后，直接对 Agent 说你想做的事。例如：
 
-安装器按架构下载对应二进制并校验 SHA-256，默认装到 `$HOME/.local/bin`。
+**监控**
+- 「现在 CPU、内存和磁盘怎么样？」
+- 「看看过去一小时的 CPU 和内存曲线。」
 
-### 从源码构建
+**进程**
+- 「哪些进程最占内存？」
+- 「看看 PID 1234 是什么进程。」
 
-需要 Rust（见 `rust-toolchain.toml`）、C 编译器、Python 3.11+，以及 Node.js 22（见 `web/.nvmrc`）。
+**文件**
+- 「列出家目录里的文件。」
+- 「预览一下 notes/todo.md。」
+- 「找出最近改过的文件。」
 
-```sh
-python3 scripts/verify.py deps
-python3 scripts/verify.py build
-./target/release/bot-vm-ops --version
-```
+**审阅包**
+- 「把这个目录做成一个 24 小时有效的分享链接。」
+- 「撤销刚才那个审阅链接。」
 
-更完整的安装选项见 [安装说明](docs/user/install.md)。在 Grok Bot 工作区里安装，见下面单独一节。
+**Bot 管理**
+- 「列出这台机器上登记的 Bot。」
+- 「看看 worker-a 最近的日志。」
 
-## 三步开始用
+**排障**
+- 「跑一下 doctor，看这台机器缺什么。」
+- 「服务好像停了，帮我检查并重新拉起来。」
 
-```sh
-bot-vm-ops doctor --json
-bot-vm-ops server start --file-root "$HOME"
-bot-vm-ops health --json
-```
+**手机远程访问**
+- 「我想用手机打开面板。」细节见 [远程访问](docs/user/remote-access.md)。
 
-1. 浏览器打开 `http://127.0.0.1:9876`。
-2. 用 token 登录。默认 token 在 `$HOME/.config/bot-vm-ops/token`（权限 0600）。不要把 token 发到聊天或日志里。
-3. 登录后可看总览、进程、历史、文件、Bot 和审阅包。
+## 更想用网页控制台？
 
-没有 systemd 时，`doctor` 仍可能退出码 1，这不代表安装失败。前台运行可用 `bot-vm-ops serve --file-root "$HOME"`。详见 [快速开始](docs/user/getting-started.md)。
+本机浏览器打开 `http://127.0.0.1:9876`。登录 token 在 `$HOME/.config/bot-vm-ops/token`（权限 0600）。只使用路径，不要把 token 发到聊天或日志里。
 
-## 日常能做什么
+## 手动安装
 
-- 实时监控和历史曲线
-- 授权目录内的文件浏览、上传下载、文本编辑、预览
-- 审阅包：登记本机目录，生成带有效期的分享链接
-- Bot 列表、日志和诊断（需配置 `bots.json`）
-- `bot-vm-ops doctor` 检查本机能力
-
-说明：[日常使用](docs/user/daily-use.md)、[审阅包](docs/user/review-packs.md)、[配置参考](docs/user/configuration.md)。
+习惯自己敲命令时，用 npm、GitHub Release 安装器或源码构建。步骤见 [安装说明](docs/user/install.md)。安装只放下程序；启动可用 `bot-vm-ops server start --file-root "$HOME"`。
 
 ## 在 Grok Bot 里运行
 
-只有当你的环境把项目放在 `/workspace/bot-vm-ops` 时才需要这一节。普通 Linux 主机请用上面的安装方式。
+只有当你的环境把项目放在 `/workspace/bot-vm-ops` 时才需要这一节。普通 Linux 主机请用上面的 Agent Prompt。
 
 ```sh
 cd /workspace/bot-vm-ops
@@ -105,7 +81,7 @@ mkdir -p data
 | 文档 | 内容 |
 | --- | --- |
 | [快速开始](docs/user/getting-started.md) | 首次启动、token、登录 |
-| [安装](docs/user/install.md) | npm、Release 安装器、源码 |
+| [安装](docs/user/install.md) | Agent Prompt、npm、Release 安装器、源码 |
 | [日常使用](docs/user/daily-use.md) | 控制台、文件、Bot、历史、doctor |
 | [审阅包](docs/user/review-packs.md) | 登记、预览链接、撤销 |
 | [作为服务运行](docs/user/service.md) | `server` 命令、systemd、launchd、守护脚本 |

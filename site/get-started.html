@@ -20,11 +20,11 @@
         <a href="product.html" data-i18n="nav.product">产品</a>
         <a class="is-active" href="get-started.html" data-i18n="nav.start">快速开始</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新</a>
-        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
       <div class="nav-cta">
         <div class="lang-switch" data-lang-switch></div>
-        <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
         <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
       </div>
     </div>
@@ -34,7 +34,7 @@
     <section class="page-hero">
       <div class="wrap">
         <h1 data-i18n="start.title">快速开始</h1>
-        <p data-i18n="start.lede">默认面向 Agent：装 CLI + Skill，再按 Skill Setup 启用。人工看面板可用 Cloudflare Tunnel。推荐版本 v__RECOMMENDED_VERSION__。</p>
+        <p data-i18n="start.lede">默认面向 Agent：复制一句 Prompt，Skill 自己安装二进制并启用。人工看面板可用 Cloudflare Tunnel。推荐版本 v__RECOMMENDED_VERSION__。</p>
       </div>
     </section>
 
@@ -44,29 +44,19 @@
           <button type="button" class="audience-tab is-active" role="tab" aria-selected="true" data-audience="agent" id="tab-agent">For Agent</button>
           <button type="button" class="audience-tab" role="tab" aria-selected="false" data-audience="human" id="tab-human">For Human</button>
         </div>
-        <p class="audience-hint" id="audience-hint" data-i18n="start.hint.agent">Agent 路径：复制下方 Prompt → 装 CLI + Skill → 按 Skill Setup 启用。Web 面板可选。</p>
+        <p class="audience-hint" id="audience-hint" data-i18n="start.hint.agent">Agent 路径：复制下方 Prompt → 安装 Skill → Skill 自己装二进制并按 Setup 启用。Web 面板可选。</p>
 
         <div class="audience-panel is-active" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
           <div class="copy-prompt" data-copy-root>
             <div class="copy-prompt-head">
               <div>
                 <h3 data-i18n="start.prompt.title">一键复制给 Agent 的 Prompt</h3>
-                <p data-i18n="start.prompt.lede">只做三件事：装 CLI → 装 Skill → 按 Skill 的 Setup 启用。细节与安全约束在 Skill 里，不塞进这段 Prompt。</p>
+                <p data-i18n="start.prompt.lede">只做一件事：把 Prompt 交给 Agent。它安装 Skill，Skill 再安装二进制、启动并探活。不要打印登录 token。</p>
               </div>
               <button type="button" class="btn btn-primary copy-btn" data-copy-target="agent-setup-prompt" data-i18n="start.prompt.copy">复制 Prompt</button>
             </div>
-            <pre class="code-block copy-prompt-body" id="agent-setup-prompt" tabindex="0">请在本机启用 Bot VM Ops，之后用它的 CLI / Skill 管理这台 Linux 主机。
-
-1) 安装 CLI：
-curl -fsSL https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh -o /tmp/bot-vm-ops-install.sh
-sh /tmp/bot-vm-ops-install.sh --bin-dir "$HOME/.local/bin"
-command -v bot-vm-ops || export PATH="$HOME/.local/bin:$PATH"
-bot-vm-ops --version
-
-2) 安装 Skill（把 --agent 换成你当前的 Agent，例如 codex）：
-npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes
-
-3) 打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 流程启动并探活服务；不要跳过 Setup 的约束。完成后用一两句话汇报结果。</pre>
+            <pre class="code-block copy-prompt-body" id="agent-setup-prompt" tabindex="0">请在这台 Linux 机器上安装并启用 Bot VM Ops。运行：npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
+然后打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 执行：若缺少 bot-vm-ops 二进制，用 Skill 自带的 scripts/install.sh 安装；接着启动服务、完成初始配置并做健康检查。完成后用一两句话汇报结果。不要打印登录 token，也不要读取 token 文件内容。</pre>
             <p class="copy-status" data-copy-status hidden aria-live="polite">已复制</p>
           </div>
 
@@ -75,22 +65,15 @@ npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --y
             <div class="steps">
               <article class="step">
                 <div>
-                  <h3>安装 CLI</h3>
-                  <p>Linux x86_64 / ARM64。需要 curl。</p>
-                  <pre class="code-block"><span class="prompt">$</span> sh /tmp/bot-vm-ops-install.sh --bin-dir "$HOME/.local/bin"</pre>
-                </div>
-              </article>
-              <article class="step">
-                <div>
                   <h3>安装 Skill</h3>
-                  <p>需要 Node.js/npm。把 <code>--agent</code> 换成当前 Agent。</p>
-                  <pre class="code-block"><span class="prompt">$</span> npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes</pre>
+                  <p>需要 Node.js/npm。Skill 目录会带上 <code>scripts/install.sh</code>。</p>
+                  <pre class="code-block"><span class="prompt">$</span> npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes</pre>
                 </div>
               </article>
               <article class="step">
                 <div>
-                  <h3>按 Skill Setup 启用</h3>
-                  <p>启动、探活、汇报都在 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md → Setup</a>。默认服务仍是 <code>127.0.0.1:9876</code>。</p>
+                  <h3>按 Skill Setup 安装并启用</h3>
+                  <p>缺二进制时运行 Skill 自带安装器，再启动、探活、汇报。见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md → Setup</a>。默认服务仍是 <code>127.0.0.1:9876</code>。</p>
                 </div>
               </article>
               <article class="step">
@@ -109,7 +92,7 @@ npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --y
               <div>
                 <h3>安装到用户目录</h3>
                 <p>Linux x86_64 / ARM64。无需 sudo、Rust 或 Docker。</p>
-                <pre class="code-block"><span class="prompt">$</span> curl -fsSL https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh -o /tmp/install.sh
+                <pre class="code-block"><span class="prompt">$</span> curl -fsSL https://github.com/fenfenxu/bot-vmops/releases/latest/download/install.sh -o /tmp/install.sh
 <span class="prompt">$</span> sh /tmp/install.sh
 <span class="prompt">$</span> bot-vm-ops --version</pre>
               </div>
@@ -200,10 +183,10 @@ http://127.0.0.1:9876</pre>
           </article>
           <article class="guide-card">
             <h3>使用 Skills</h3>
-            <p>仓库 <code>skills/bot-vm-ops/</code> 含 <strong>Setup</strong>（启服务 / 探活）与日常 Inspect / Change 约定。</p>
-            <pre class="code-block"><span class="comment"># 只装 Skill（CLI 已存在时）</span>
-<span class="prompt">$</span> npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes</pre>
-            <p>说明见 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>。首次启用先走 Setup；之后先 <code>health --json</code>，再查系统 / Bot；改文件前确认路径在已授权根内。</p>
+            <p>仓库 <code>skills/bot-vm-ops/</code> 含自带安装器、<strong>Setup</strong>（装二进制 / 启服务 / 探活）与日常 Inspect / Change 约定。</p>
+            <pre class="code-block"><span class="comment"># 只装 Skill；缺 CLI 时 Setup 会自己安装</span>
+<span class="prompt">$</span> npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes</pre>
+            <p>说明见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>。首次启用先走 Setup；之后先 <code>health --json</code>，再查系统 / Bot；改文件前确认路径在已授权根内。</p>
           </article>
           <article class="guide-card">
             <h3>CLI</h3>
@@ -214,7 +197,7 @@ http://127.0.0.1:9876</pre>
             <p>日常优先走 CLI / Skill；不要把任意 shell 当替代品。</p>
           </article>
         </div>
-        <p style="margin-top:28px;color:var(--muted)" data-i18n="start.docsHtml" data-i18n-html>更细的分发与平台说明见 <a href="https://github.com/fenfenxu/bot-vm-ops/blob/main/docs/distribution.md" target="_blank" rel="noreferrer">docs/distribution.md</a>。</p>
+        <p style="margin-top:28px;color:var(--muted)" data-i18n="start.docsHtml" data-i18n-html>更细的分发与平台说明见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/docs/distribution.md" target="_blank" rel="noreferrer">docs/distribution.md</a>。</p>
       </div>
     </section>
   </main>
@@ -226,7 +209,7 @@ http://127.0.0.1:9876</pre>
         <a href="index.html" data-i18n="nav.home">首页</a>
         <a href="product.html" data-i18n="nav.product">产品</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新</a>
-        <a href="https://github.com/fenfenxu/bot-vm-ops" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
@@ -272,7 +255,7 @@ http://127.0.0.1:9876</pre>
           hints[audience],
           audience === "human"
             ? "Human 路径：安装 → 启动 → Cloudflare Tunnel 域名访问 → 浏览器登录。再给 Agent 装 Skill。"
-            : "Agent 路径：复制下方 Prompt → 装 CLI + Skill → 按 Skill Setup 启用。Web 面板可选。"
+            : "Agent 路径：复制下方 Prompt → 安装 Skill → Skill 自己装二进制并按 Setup 启用。Web 面板可选。"
         );
         if (history.replaceState) {
           history.replaceState(null, "", audience === "agent" ? "#agent" : "#human");

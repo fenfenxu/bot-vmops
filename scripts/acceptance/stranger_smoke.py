@@ -312,6 +312,7 @@ class Smoke:
         self.release_binary = None
         self.npm_binary = None
         self.installer_binary = None
+        self.skill_binary = None
         self.source_binary = None
         self.primary_binary = None
         self.primary_home = None
@@ -618,6 +619,51 @@ class Smoke:
             f"via BOT_VM_OPS_RELEASE_BASE and installed {binary}"
         )
 
+    def scenario_install_skill_installer(self):
+        self.require_linux("skill installer supports Linux x86_64 and aarch64 only")
+        if host_architecture() not in {"x86_64", "aarch64"}:
+            raise SkipScenario("skill installer supports Linux x86_64 and aarch64 only")
+        assets = self.work / "release-root" / f"v{self.version}"
+        if not assets.is_dir():
+            raise SkipScenario("release assets were not assembled")
+        skill_src = ROOT / "skills" / "bot-vm-ops"
+        installer_src = skill_src / "scripts" / "install.sh"
+        if not installer_src.is_file():
+            raise ScenarioError("skill is missing scripts/install.sh")
+        home = prepare_home(self.work / "skill-user")
+        skill_dir = home / ".agents" / "skills" / "bot-vm-ops"
+        shutil.copytree(skill_src, skill_dir)
+        env = isolated_env(home)
+        env["PATH"] = "/usr/bin:/bin"
+        if shutil.which("bot-vm-ops", path=env["PATH"]):
+            raise ScenarioError("fresh skill HOME still found bot-vm-ops on PATH")
+        bin_dir = home / ".local" / "bin"
+        if (bin_dir / "bot-vm-ops").exists():
+            raise ScenarioError("fresh skill HOME already had a bot-vm-ops binary")
+        result = run_command(
+            [
+                "sh",
+                str(skill_dir / "scripts" / "install.sh"),
+                "--version",
+                self.version,
+                "--asset-dir",
+                str(assets),
+                "--bin-dir",
+                str(bin_dir),
+            ],
+            env,
+            timeout=20,
+        )
+        if result.returncode != 0:
+            raise ScenarioError(result.stderr.strip() or result.stdout.strip())
+        binary = bin_dir / "bot-vm-ops"
+        version = run_command([str(binary), "--version"], env, timeout=10, check=True)
+        if version.stdout.strip() != f"bot-vm-ops {self.version}":
+            raise ScenarioError(f"skill installer version mismatch: {version.stdout!r}")
+        self.skill_binary = binary
+        self.skill_home = home
+        return f"skill installer wrote {binary} from copied skill dir {skill_dir}"
+
     def scenario_install_release_asset_dir(self):
         self.require_linux("install.sh supports Linux only")
         assets = self.work / "release-root" / f"v{self.version}"
@@ -652,7 +698,8 @@ class Smoke:
 
     def scenario_skills_install(self):
         raise SkipScenario(
-            "npx skills add needs network and a publicly readable GitHub repository"
+            "npx skills add from fenfenxu/bot-vmops needs network and a publicly "
+            "readable GitHub repository; this smoke copies the local skill tree instead"
         )
 
     def scenario_cloudflare_tunnel(self):
@@ -716,6 +763,11 @@ class Smoke:
         if not self.installer_binary:
             raise SkipScenario("install.sh path did not produce a binary")
         return self._first_run("install.sh", self.installer_binary, self.installer_home)
+
+    def scenario_first_run_skill(self):
+        if not getattr(self, "skill_binary", None):
+            raise SkipScenario("skill installer path did not produce a binary")
+        return self._first_run("skill installer", self.skill_binary, self.skill_home)
 
     def scenario_first_run_source(self):
         if not self.source_binary:
@@ -1261,10 +1313,12 @@ class Smoke:
             self.scenario("install.npm_pack", self.scenario_install_npm)
             self.scenario("install.release_http", self.scenario_install_release)
             self.scenario("install.release_asset_dir", self.scenario_install_release_asset_dir)
+            self.scenario("install.skill_installer", self.scenario_install_skill_installer)
             self.scenario("install.public_registry", self.scenario_public_registry_install)
             self.scenario("install.skills_cli", self.scenario_skills_install)
             self.scenario("first_run.npm", self.scenario_first_run_npm)
             self.scenario("first_run.release", self.scenario_first_run_release)
+            self.scenario("first_run.skill", self.scenario_first_run_skill)
             self.scenario("first_run.source", self.scenario_first_run_source)
             self.scenario("doctor.fresh_home", self.scenario_doctor)
             self.scenario("roots.list_without_token", self.scenario_roots_without_token)

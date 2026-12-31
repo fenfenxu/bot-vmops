@@ -1,89 +1,65 @@
 # Bot VM Ops
 
-A small self-hosted ops console for your own Linux machine: live CPU, memory, disk, and process views, a file manager for directories you authorize, and time-limited review links for folders that stay on the machine. The service listens on loopback by default.
+A small self-hosted ops console for your own Linux machine: live CPU, memory, disk, and process views, a file manager for directories you authorize, and time-limited review links for folders that stay on the machine. The service listens on loopback by default. Copy the prompt below to your AI agent and it will install and enable the tool.
 
 中文说明：[README.md](README.md)
 
-> Console screenshots are not in this repository yet. After install and login, open `http://127.0.0.1:9876` to see the live overview, file manager, and review packs.
+## Install with your agent
 
-## Who it is for
+Copy this whole prompt to the agent you already use (Codex, Claude Code, Cursor, Grok Bot, and others):
 
-- You run bots or agents on a Linux host or VM and want host metrics, a working-directory browser, and shareable review links.
-- You want a user-level install that runs as your normal account, without root.
-- Remote access from a phone or another computer is optional: add SSH forwarding or a Cloudflare Tunnel yourself.
-
-Published packages target **Linux x86_64 and ARM64**. macOS can build from source and is used for development checks. The npm packages and GitHub Release installer currently ship Linux binaries only.
-
-## Install
-
-Pick one path. Installers place the binary only; they do not start the service. Use the **latest** GitHub Release or npm version.
-
-### npm (Node.js 18+)
-
-```sh
-npx --yes @chufa/bot-vm-ops --version
-npm install -g --include=optional --ignore-scripts @chufa/bot-vm-ops
-bot-vm-ops --version
+```
+Install and enable Bot VM Ops on this Linux machine. Run: npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
+Then open the installed bot-vm-ops Skill and follow its Setup exactly: if the bot-vm-ops binary is missing, run the Skill's own scripts/install.sh; then start the service, finish initial configuration, and run health checks. Report the result in one or two sentences. Never print the login token, and do not read the token file contents.
 ```
 
-User-level prefix:
+The Skill downloads the Linux binary, checks SHA-256, installs into your user directory, starts the service, and verifies health. You do not need sudo, and you do not need to install the CLI separately.
 
-```sh
-npm install -g --prefix "$HOME/.local" --include=optional --ignore-scripts @chufa/bot-vm-ops
-"$HOME/.local/bin/bot-vm-ops" --version
-```
+Published packages target **Linux x86_64 and ARM64**. The prompt can fetch the Skill and binary from GitHub only after the public repository `fenfenxu/bot-vmops` is available and a Release is published.
 
-### GitHub Release installer (no Node, Rust, or Docker)
+## Using it through your agent
 
-```sh
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
-  https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh \
-  -o /tmp/bot-vm-ops-install.sh
-sh /tmp/bot-vm-ops-install.sh
-"$HOME/.local/bin/bot-vm-ops" --version
-```
+After install, talk to the agent in ordinary sentences. For example:
 
-The installer selects the architecture, checks SHA-256, and installs to `$HOME/.local/bin` by default.
+**Monitoring**
+- "How are CPU, memory, and disk looking right now?"
+- "Show me CPU and memory over the last hour."
 
-### From source
+**Processes**
+- "Which processes are using the most memory?"
+- "What is PID 1234?"
 
-You need Rust (see `rust-toolchain.toml`), a C compiler, Python 3.11+, and Node.js 22 (see `web/.nvmrc`).
+**Files**
+- "List the files in my home directory."
+- "Preview notes/todo.md."
+- "Find files I changed recently."
 
-```sh
-python3 scripts/verify.py deps
-python3 scripts/verify.py build
-./target/release/bot-vm-ops --version
-```
+**Review packs**
+- "Make a 24-hour share link for this folder."
+- "Revoke that review link."
 
-More install options: [docs/user/install.md](docs/user/install.md). Grok Bot workspace installs are in the section below.
+**Bot management**
+- "List the bots registered on this machine."
+- "Show recent logs for worker-a."
 
-## Start in three steps
+**Troubleshooting**
+- "Run doctor and tell me what this machine is missing."
+- "The service looks down. Check it and start it again."
 
-```sh
-bot-vm-ops doctor --json
-bot-vm-ops server start --file-root "$HOME"
-bot-vm-ops health --json
-```
+**Remote access from a phone**
+- "I want to open the panel from my phone." Details: [remote access](docs/user/remote-access.md).
 
-1. Open `http://127.0.0.1:9876`.
-2. Sign in with the token. The default file is `$HOME/.config/bot-vm-ops/token` (mode 0600). Do not paste the token into chat or logs.
-3. After login you can use overview, processes, history, files, bots, and review packs.
+## Prefer the web console?
 
-Without systemd, `doctor` can still exit 1. That is not an install failure. For a foreground process use `bot-vm-ops serve --file-root "$HOME"`. See [getting started](docs/user/getting-started.md) (Chinese).
+Open `http://127.0.0.1:9876` in a browser on the same machine. The login token file is `$HOME/.config/bot-vm-ops/token` (mode 0600). Use the path only; do not paste the token into chat or logs.
 
-## Daily use
+## Manual install
 
-- Live metrics and history charts
-- File browse, upload, download, text edit, and preview inside authorized roots
-- Review packs: register a local directory and mint an expiring share link
-- Bot list, logs, and diagnosis (requires `bots.json`)
-- `bot-vm-ops doctor` for a local capability check
-
-Guides: [daily use](docs/user/daily-use.md), [review packs](docs/user/review-packs.md), [configuration](docs/user/configuration.md).
+If you prefer to type the commands yourself, use npm, the GitHub Release installer, or a source build. See [install](docs/user/install.md). Installers place the binary only; start with `bot-vm-ops server start --file-root "$HOME"`.
 
 ## Running inside Grok Bot
 
-Use this section only when the project lives at `/workspace/bot-vm-ops`. On a normal Linux host, use the install methods above.
+Use this section only when the project lives at `/workspace/bot-vm-ops`. On a normal Linux host, use the agent prompt above.
 
 ```sh
 cd /workspace/bot-vm-ops
@@ -105,7 +81,7 @@ mkdir -p data
 | Doc | Contents |
 | --- | --- |
 | [Getting started](docs/user/getting-started.md) | First start, token, login |
-| [Install](docs/user/install.md) | npm, Release installer, source |
+| [Install](docs/user/install.md) | Agent prompt, npm, Release installer, source |
 | [Daily use](docs/user/daily-use.md) | Console, files, bots, history, doctor |
 | [Review packs](docs/user/review-packs.md) | Register, preview links, revoke |
 | [Run as a service](docs/user/service.md) | `server` commands, systemd, launchd, watchdog script |

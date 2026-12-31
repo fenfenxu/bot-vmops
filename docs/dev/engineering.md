@@ -266,7 +266,7 @@ SQLite 由独立线程拥有，64 条有界队列处理每 10 秒采样和最多
 
 ## Skills 的位置
 
-本仓库直接提供命令作为 agent 和人的共同入口，不复制机器上所有 skills。仓库另安装了 pstack 的 54 个项目开发 skills，位于 `.agents/skills/`；来源、安装版本、许可证及更新说明见 [pstack skills](../skills/pstack.md)，安装器生成的 `skills-lock.json` 记录各 skill 的来源和内容哈希。`verify-bot-vm-ops` 为本地浏览器验收 skill。可供后续 Cursor 代理使用的项目技能在 `.cursor/skills/verify-bot-vm-ops/`（隔离启动并驱动 Web 控制台）和 `.cursor/skills/verify-login-lockout/`（对 `src/session.rs` 的登录锁定做有界检查）。`scripts/browser_smoke.cjs` 仍是独立浏览器冒烟，不代替这两项技能。面向 Bot VM Ops CLI 用户的可分发 Skill 位于 `skills/bot-vm-ops/`，通过 `npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops` 安装；用户入口和安装条件见 [README](../../README.md)。review-pack 技能不在本仓库，测试钉住的文本在 `tests/fixtures/review-pack-SKILL.md`。这两份用法技能的指令、漂移和隔离场景由 `make test-skills` 执行，覆盖矩阵见 [用法技能测试](testing/skills-test-plan.md)。CI 在 x86_64 GitHub 托管 runner 上于 `make verify-app` 之后再跑一次该专项入口。所有仓库 skills 均服从 `AGENTS.md`、`design.md` 和工程验收约定。
+本仓库直接提供命令作为 agent 和人的共同入口，不复制机器上所有 skills。仓库另安装了 pstack 的 54 个项目开发 skills，位于 `.agents/skills/`；来源、安装版本、许可证及更新说明见 [pstack skills](../skills/pstack.md)，安装器生成的 `skills-lock.json` 记录各 skill 的来源和内容哈希。`verify-bot-vm-ops` 为本地浏览器验收 skill。可供后续 Cursor 代理使用的项目技能在 `.cursor/skills/verify-bot-vm-ops/`（隔离启动并驱动 Web 控制台）和 `.cursor/skills/verify-login-lockout/`（对 `src/session.rs` 的登录锁定做有界检查）。`scripts/browser_smoke.cjs` 仍是独立浏览器冒烟，不代替这两项技能。面向 Bot VM Ops CLI 用户的可分发 Skill 位于 `skills/bot-vm-ops/`，通过 `npx skills add fenfenxu/bot-vmops --skill bot-vm-ops` 安装；用户入口和安装条件见 [README](../../README.md)。review-pack 技能不在本仓库，测试钉住的文本在 `tests/fixtures/review-pack-SKILL.md`。这两份用法技能的指令、漂移和隔离场景由 `make test-skills` 执行，覆盖矩阵见 [用法技能测试](testing/skills-test-plan.md)。CI 在 x86_64 GitHub 托管 runner 上于 `make verify-app` 之后再跑一次该专项入口。所有仓库 skills 均服从 `AGENTS.md`、`design.md` 和工程验收约定。
 
 ## 完成标准
 

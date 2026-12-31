@@ -93,14 +93,19 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn("## Setup", skill)
         self.assertIn("bot-vm-ops health --json", skill)
         self.assertIn("bot-vm-ops serve", skill)
+        self.assertIn("scripts/install.sh", skill)
+        self.assertTrue((ROOT / "skills" / "bot-vm-ops" / "scripts" / "install.sh").is_file())
 
         source = (ROOT / "site" / "get-started.html").read_text(encoding="utf-8")
         start = source.index('id="agent-setup-prompt"')
         end = source.index("</pre>", start)
         prompt = source[start:end]
-        self.assertIn("安装 CLI", prompt)
-        self.assertIn("安装 Skill", prompt)
+        self.assertIn("npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes", prompt)
+        self.assertIn("scripts/install.sh", prompt)
         self.assertIn("Setup", prompt)
+        self.assertIn("不要打印登录 token", prompt)
+        self.assertNotIn("安装 CLI", prompt)
+        self.assertNotIn("fenfenxu/bot-vm-ops", prompt)
         # Keep the pasteable Prompt short; serve/health details live in the Skill.
         self.assertNotIn("tunnel-token", prompt)
         self.assertNotIn("--file-root /workspace", prompt)

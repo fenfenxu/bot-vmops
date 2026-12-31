@@ -46,6 +46,66 @@ fn agent_skills_treat_untrusted_content_as_data() {
 }
 
 #[test]
+fn skill_ships_an_installer_and_setup_handles_a_missing_binary() {
+    let skill_dir = skill_common::workspace_root().join("skills/bot-vm-ops");
+    let installer = skill_dir.join("scripts/install.sh");
+    assert!(
+        installer.is_file(),
+        "skill must ship scripts/install.sh so `npx skills add` can copy it"
+    );
+    let installer_text = fs::read_to_string(&installer).unwrap();
+    for needle in [
+        "fenfenxu/bot-vmops",
+        "SHA-256",
+        "Never invokes sudo",
+        "BOT_VM_OPS_RELEASE_BASE",
+        "--asset-dir",
+        "$HOME/.local/bin",
+    ] {
+        assert!(
+            installer_text.contains(needle),
+            "skill installer is missing {needle}"
+        );
+    }
+    assert!(
+        !installer_text.contains("sudo "),
+        "skill installer must not invoke sudo"
+    );
+
+    let skill = skill_common::bot_skill_text();
+    assert!(
+        skill.contains("scripts/install.sh"),
+        "Setup must tell the agent to run the skill installer"
+    );
+    assert!(
+        skill.contains("If the binary is still missing, install it with this Skill"),
+        "Setup must install a missing binary instead of stopping"
+    );
+    assert!(
+        !skill.contains("tell the user to install the CLI first"),
+        "Setup must not require a separate CLI install"
+    );
+    assert!(
+        skill.contains("bot-vm-ops server start --file-root \"$HOME\""),
+        "Setup must start the service with the documented server command"
+    );
+    assert!(
+        skill.contains("Never print the login token")
+            || skill.contains("never print the login token"),
+        "Setup must forbid printing the login token"
+    );
+
+    let help = Command::new("sh")
+        .arg(&installer)
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(help.status.success(), "{}", explain(&help, ""));
+    let help_text = String::from_utf8_lossy(&help.stdout);
+    assert!(help_text.contains("fenfenxu/bot-vmops"), "{help_text}");
+}
+
+#[test]
 fn documented_commands_and_flags_exist_in_cli_help() {
     let skill = skill_common::bot_skill_text();
     let spec = parse_cli_skill(&skill);

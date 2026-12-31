@@ -1,6 +1,6 @@
 # 安装
 
-安装只放下 `bot-vm-ops` 程序，不启动服务，不改 shell 配置，也不删除已有数据。请安装 GitHub Releases 或 npm 上的 **latest**。
+推荐先用 [README](../../README.md) 的 Agent Prompt。下面是手动安装：只放下 `bot-vm-ops` 程序，不启动服务，不改 shell 配置，也不删除已有数据。请安装 GitHub Releases 或 npm 上的 **latest**。
 
 已发布渠道目前只提供 **Linux x86_64 / ARM64** 二进制。不需要 sudo、Docker 或本机 Rust。npm 渠道需要 Node.js 18+。
 
@@ -32,7 +32,7 @@ npm install -g --prefix "$HOME/.local" --include=optional --ignore-scripts @chuf
 
 ```sh
 curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
-  https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh \
+  https://github.com/fenfenxu/bot-vmops/releases/latest/download/install.sh \
   -o /tmp/bot-vm-ops-install.sh
 sh /tmp/bot-vm-ops-install.sh
 "$HOME/.local/bin/bot-vm-ops" --version
@@ -68,26 +68,17 @@ python3 scripts/verify.py build
 
 需要固定的 Rust 工具链、C 编译器（编译内置 SQLite）、Python 3.11+ 和 Node.js 22。没有 `make` 时直接用上面的 `python3 scripts/verify.py`。开发细节见 [工程文档](../dev/engineering.md)。
 
-## 给 Agent 安装 CLI 和 Skill
+## 给 Agent 安装
 
-```sh
-set -eu
-install_dir="$(mktemp -d)"
-trap 'rm -rf "$install_dir"' EXIT
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
-  https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh \
-  -o "$install_dir/install.sh"
-sh "$install_dir/install.sh" --bin-dir "$HOME/.local/bin"
-npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes
-```
+把 [README](../../README.md) 里的 Prompt 复制给 Agent。Agent 会安装 Skill；若缺少二进制，Skill 自带的 `scripts/install.sh` 会从 `fenfenxu/bot-vmops` 的 GitHub Release 下载并校验 SHA-256，然后启动服务并探活。
 
 只装 Skill：
 
 ```sh
-npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops --agent codex --global --yes
+npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
 ```
 
-装完后按 [SKILL.md](../../skills/bot-vm-ops/SKILL.md) 的 Setup 启动服务并探活。Skill 安装需要能访问公开的 GitHub 仓库。
+装完后按 [SKILL.md](../../skills/bot-vm-ops/SKILL.md) 的 Setup 安装缺失的二进制、启动服务并探活。Skill 安装需要能访问公开的 GitHub 仓库 `fenfenxu/bot-vmops`。
 
 ## 下一步
 

@@ -46,7 +46,7 @@ npm install -g --include=optional --ignore-scripts @chufa/bot-vm-ops@latest
 
 ```sh
 curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
-  https://github.com/fenfenxu/bot-vm-ops/releases/latest/download/install.sh \
+  https://github.com/fenfenxu/bot-vmops/releases/latest/download/install.sh \
   -o /tmp/bot-vm-ops-install.sh
 sh /tmp/bot-vm-ops-install.sh
 ```

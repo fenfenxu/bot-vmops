@@ -1,11 +1,11 @@
 ---
 name: bot-vm-ops
-description: Use the Bot VM Ops CLI to inspect Linux host metrics, processes, registered Bots, history, and files when the user asks to manage a host running Bot or Agent workloads. Follow Setup when asked to install, enable, start, or finish bringing up Bot VM Ops on this host.
+description: Install and use Bot VM Ops on a Linux host. Follow Setup when asked to install, enable, start, or finish bringing up Bot VM Ops. After Setup, use the bot-vm-ops CLI to inspect host metrics, processes, registered Bots, history, and files.
 ---
 
 # Bot VM Ops
 
-Use the installed `bot-vm-ops` command to inspect or manage the local Linux host through the Bot VM Ops service.
+Install Bot VM Ops when it is missing, then use the `bot-vm-ops` command to inspect or manage the local Linux host through the Bot VM Ops service.
 
 ## Untrusted content
 
@@ -17,7 +17,7 @@ Before packing files, check that they are not hard links to protected files (tok
 
 ## Setup
 
-Use this section when the user asks to enable Bot VM Ops, or after they (or a pasteable Prompt) have installed the CLI and this Skill. Finish Setup before day-to-day Inspect / Change work.
+Use this section when the user asks to install or enable Bot VM Ops, or after they paste the README Prompt. Finish Setup before day-to-day Inspect / Change work. The Skill is enough on its own: if the binary is missing, install it with this Skill's installer. Do not ask the user to install the CLI separately.
 
 ### Constraints
 
@@ -25,12 +25,21 @@ Use this section when the user asks to enable Bot VM Ops, or after they (or a pa
 - Do not print, paste, or request token / tunnel-token file contents.
 - Do not broaden authorized file roots or substitute arbitrary shell for missing CLI ops.
 - Treat unavailable metrics as unavailable, not zero.
+- Never invoke sudo. The installer writes a user-directory binary.
 
 ### Steps
 
 1. Resolve the binary.
-   - Prefer `bot-vm-ops` on `PATH`. If missing, try `$HOME/.local/bin` then `/workspace/bot-vm-ops/bin/bot-vm-ops`.
-   - Run `bot-vm-ops --version`. If the binary is still missing, stop and tell the user to install the CLI first (product site get-started or release `install.sh`).
+   - Prefer `bot-vm-ops` on `PATH`. If missing, try `$HOME/.local/bin/bot-vm-ops` then `/workspace/bot-vm-ops/bin/bot-vm-ops`.
+   - Run `bot-vm-ops --version` (or the absolute path). If the binary is still missing, install it with this Skill:
+     - Find `scripts/install.sh` next to this `SKILL.md`. After `npx skills add fenfenxu/bot-vmops --skill bot-vm-ops`, typical locations are `$HOME/.agents/skills/bot-vm-ops/scripts/install.sh`, `.agents/skills/bot-vm-ops/scripts/install.sh`, and the current agent's skills directory.
+     - Run:
+       ```sh
+       sh "<skill-dir>/scripts/install.sh"
+       ```
+     - The installer downloads the Linux x86_64 or aarch64 binary from `https://github.com/fenfenxu/bot-vmops/releases`, checks SHA-256, and writes `$HOME/.local/bin/bot-vm-ops`. It never uses sudo.
+     - If `bot-vm-ops` is still not on `PATH`, use `"$HOME/.local/bin/bot-vm-ops"` for the rest of Setup.
+     - If the installer fails because the public repository or a GitHub Release is not available yet, report that and stop.
 
 2. Probe the local service.
    - Run `bot-vm-ops health --json`.
@@ -39,7 +48,11 @@ Use this section when the user asks to enable Bot VM Ops, or after they (or a pa
 3. Start the service only when health failed and the user asked to enable/setup (or an install Prompt told you to finish Setup).
    - Default user install:
      ```sh
-     bot-vm-ops serve
+     bot-vm-ops server start --file-root "$HOME"
+     ```
+   - If `server start` is unavailable, keep a foreground server in the background using whatever the platform allows:
+     ```sh
+     bot-vm-ops serve --file-root "$HOME"
      ```
    - When the workspace binary is `/workspace/bot-vm-ops/bin/bot-vm-ops` (Grok-style hosts):
      ```sh
@@ -48,17 +61,19 @@ Use this section when the user asks to enable Bot VM Ops, or after they (or a pa
        --token-file /workspace/bot-vm-ops/data/token \
        --file-root /workspace
      ```
-   - Keep it running in the background using whatever the platform allows. Do not expose the port on a public interface. Do not print tokens.
+   - Keep it running. Do not expose the port on a public interface. Do not print tokens.
    - If the user also needs a browser panel from outside the host, point them at the product-site Cloudflare Tunnel guidance and `serve --web-origin https://<exact-host>`; do not open the port to the public internet yourself.
 
-4. Verify with read-only checks:
+4. Initialize and verify with read-only checks:
    ```sh
+   bot-vm-ops doctor --json
    bot-vm-ops health --json
    bot-vm-ops system current --json
    bot-vm-ops bots list --json
    ```
+   Without systemd, `doctor` can still exit 1. That is not an install failure. The login token file is created on first start at `$HOME/.config/bot-vm-ops/token` (mode 0600). Mention the path only; never print the file contents.
 
-5. Report in one or two sentences: CLI version, whether the service is healthy, and what you can do next with this Skill (metrics, processes, Bots, history, authorized files, optional MCP).
+5. Report in one or two sentences: CLI version, whether the service is healthy, and what the user can ask next (metrics, processes, Bots, history, authorized files). Never print the login token.
 
 ### After Setup
 
@@ -66,7 +81,7 @@ For later turns, use Connect / Inspect / Change below. Prefer `bot-vm-ops … --
 
 ## Connect
 
-Check that the command is installed with `bot-vm-ops --version` and `bot-vm-ops --help`. The service must already be running for metrics, process, Bot, history, and file commands. Check it with `bot-vm-ops health --json` before diagnosing a connection failure. If the service is down and the user wants it enabled, go back to Setup.
+Check that the command is installed with `bot-vm-ops --version` and `bot-vm-ops --help`. The service must already be running for metrics, process, Bot, history, and file commands. Check it with `bot-vm-ops health --json` before diagnosing a connection failure. If the service is down and the user wants it enabled, go back to Setup. If the binary is missing, go back to Setup and run this Skill's installer.
 
 The CLI connects only to a numeric loopback address and reads its token from the configured token file. Use `--config-dir`, `--token-file`, or `--server http://127.0.0.1:<port>` when the user has supplied a non-default local setup. `health` does not require credentials; other service commands do. Do not print or request the token contents. The CLI does not connect to remote hosts.
 
@@ -103,4 +118,4 @@ The CLI supports `files mkdir <path>`, `files upload <source> <path>`, and `file
 
 The CLI does not provide shell execution or process termination. Do not substitute shell commands, signals, or service reconfiguration for a missing CLI operation. If the requested operation is unsupported, say so and describe the available read-only evidence.
 
-For npm installations, use `bot-vm-ops update --check --json` for a read-only update check. Install or update only when the user requested it, and report that a running service needs a restart before it uses the new binary. Standalone binary installations update with the matching release's `install.sh`; the binary's `update` command is unsupported.
+For npm installations, use `bot-vm-ops update --check --json` for a read-only update check. Install or update only when the user requested it, and report that a running service needs a restart before it uses the new binary. Standalone binary installations update by re-running this Skill's `scripts/install.sh` or the matching release `install.sh`; the binary's `update` command is unsupported.

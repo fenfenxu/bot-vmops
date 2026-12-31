@@ -71,13 +71,32 @@ function compileSleeper(destination) {
   fs.chmodSync(destination, 0o755)
 }
 
+function readComm(pid) {
+  try {
+    return fs.readFileSync(`/proc/${pid}/comm`, 'utf8').trim()
+  } catch {
+    return ''
+  }
+}
+
+function waitForComm(pid, name, timeoutMs = 2000) {
+  const deadline = Date.now() + timeoutMs
+  let comm = readComm(pid)
+  while (comm !== name && Date.now() < deadline) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+    comm = readComm(pid)
+  }
+  return comm
+}
+
 function spawnNamed(binary, name, directory) {
   const executable = path.join(directory, name)
   fs.linkSync(binary, executable)
   fs.chmodSync(executable, 0o755)
   const child = spawn(executable, [], { detached: true, stdio: 'ignore' })
   child.unref()
-  const comm = fs.readFileSync(`/proc/${child.pid}/comm`, 'utf8').trim()
+  // spawn() returns after fork; comm stays "node" until exec finishes.
+  const comm = waitForComm(child.pid, name)
   if (comm !== name) {
     killPid(child.pid, 'SIGKILL')
     throw new Error(`spawned comm ${comm} did not match ${name}`)

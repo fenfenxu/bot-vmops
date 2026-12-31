@@ -6,7 +6,7 @@
 
 | 技能 | 文本 | 安装位置 |
 | --- | --- | --- |
-| bot-vm-ops | `skills/bot-vm-ops/SKILL.md` | `npx skills add fenfenxu/bot-vm-ops --skill bot-vm-ops`，README 与 `site/get-started.html` 指向它 |
+| bot-vm-ops | `skills/bot-vm-ops/SKILL.md` 与 `skills/bot-vm-ops/scripts/install.sh` | `npx skills add fenfenxu/bot-vmops --skill bot-vm-ops`，README 与 `site/get-started.html` 指向它 |
 | review-pack | `tests/fixtures/review-pack-SKILL.md` | 不在本仓库。这是 Grok Bot 技能库里那份文本的钉住副本，只给测试读，不作为可分发技能安装 |
 
 目标：agent 按技能原文操作时能够成功，并且技能里写出的子命令、旗标、路径、字段和真实二进制 / API 不一致时测试失败。
@@ -92,6 +92,7 @@ make test-skills
 | 未配置 file root | 同上 | 是 | 技能写明缺根时文件访问关闭 |
 | token 不出现在文档命令的输出里 | 同上 | 是 | Setup / Connect 的安全约束 |
 | `doctor` 三态而不是把不可用当成 0 | 同上 | 是 | 「unavailable 不是 zero」 |
+| Skill 自带 `scripts/install.sh`，Setup 在缺二进制时运行该安装器 | `skill_ships_an_installer_and_setup_handles_a_missing_binary` | 是 | 对照 Skill 目录和 Setup 原文；安装器本身的下载与校验由 Python 工具测试覆盖 |
 | 在 PATH、`$HOME/.local/bin`、`/workspace/bot-vm-ops/bin` 之间找二进制 | 无 | 否 | 后两条是安装路径或生产路径。测试直接调用构建出的二进制，等价于解析成功之后 |
 | 按平台把 serve 放进后台、配置 Cloudflare Tunnel | 无 | 否 | 技能要求不要把端口暴露到公网。测试只证明拒绝非环回 bind，以及 `--web-origin` 存在；不建隧道 |
 | agent 用一两句话汇报版本和健康 | 无 | 否 | 这是回复文案，不是 CLI 行为 |
