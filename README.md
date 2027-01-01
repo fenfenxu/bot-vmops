@@ -11,11 +11,21 @@ English: [README.en.md](README.en.md)
 ```
 请在这台 Linux 机器上安装并启用 Bot VM Ops。运行：npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
 然后打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 执行：若缺少 bot-vm-ops 二进制，用 Skill 自带的 scripts/install.sh 安装；接着启动服务、完成初始配置并做健康检查。完成后用一两句话汇报结果。不要打印登录 token，也不要读取 token 文件内容。
+Setup 成功后，询问我是否要从手机或另一台电脑打开控制台。如果要，按 Skill 的 Remote access 做 Cloudflare 访问：先说明两条路——不用账号的临时 trycloudflare.com 链接，以及登录 Cloudflare 后绑定域名的稳定地址。我同意后再执行。不要向我要 Cloudflare 密码。远程访问可用后，把链接发给我，并告诉我可以登录控制台、看监控、浏览文件、做审阅包、列出 Bot。
 ```
 
 Skill 会自己下载 Linux 二进制、校验 SHA-256、装到用户目录、启动服务并探活。不需要 sudo，也不需要你再单独装一遍 CLI。
 
 已发布安装包面向 **Linux x86_64 和 ARM64**。公开仓库 `fenfenxu/bot-vmops` 上线并发布 Release 之后，上述 Prompt 才能从 GitHub 拉到 Skill 和二进制。
+
+## 从手机或其他电脑访问
+
+服务始终只在这台机器的本机地址上监听。要从手机打开面板，用 Cloudflare Tunnel 把公网 HTTPS 转到本机端口。有两种做法：
+
+1. **先试用，不用注册 Cloudflare。** Agent 可以开一条临时的 `https://….trycloudflare.com` 链接。链接在隧道进程停掉后失效，拿到链接的人都能看到登录页，真正进入控制台仍要 token。适合先看一眼。
+2. **要长期固定地址。** 用 Cloudflare CLI（`cf`）登录。没有账号时，在登录页自己注册；Agent 只把链接和一次性验证码给你，不会向你要密码。登录后，如果你已经把域名放到这个 Cloudflare 账号上，就绑一个主机名，例如 `ops.example.com`。Cloudflare **不会**给命名隧道一个可直接打开的默认域名：`*.cfargotunnel.com` 不能当网址用，`*.workers.dev` 是 Workers 的地址，也不是 Tunnel 默认域名。没有域名时，继续用临时链接，或先把域名加入 Cloudflare。
+
+细节见 [远程访问](docs/user/remote-access.md)。
 
 ## 通过 Agent 使用
 
@@ -36,6 +46,7 @@ Skill 会自己下载 Linux 二进制、校验 SHA-256、装到用户目录、�
 
 **审阅包**
 - 「把这个目录做成一个 24 小时有效的分享链接。」
+- 「用刚才那个公网地址生成审阅链接，发给我。」
 - 「撤销刚才那个审阅链接。」
 
 **Bot 管理**
@@ -47,11 +58,16 @@ Skill 会自己下载 Linux 二进制、校验 SHA-256、装到用户目录、�
 - 「服务好像停了，帮我检查并重新拉起来。」
 
 **手机远程访问**
-- 「我想用手机打开面板。」细节见 [远程访问](docs/user/remote-access.md)。
+- 「我想用手机打开面板。」
+- 「先给我一个临时链接，不用注册 Cloudflare。」
+- 「我已经有 Cloudflare 域名，帮我绑一个固定地址。」
+- 「打开那个链接，确认能看到登录页。」
 
 ## 更想用网页控制台？
 
-本机浏览器打开 `http://127.0.0.1:9876`。登录 token 在 `$HOME/.config/bot-vm-ops/token`（权限 0600）。只使用路径，不要把 token 发到聊天或日志里。
+本机浏览器打开 `http://127.0.0.1:9876`。若已经做好远程访问，打开 Agent 给你的 `https://` 链接。登录 token 在 `$HOME/.config/bot-vm-ops/token`（权限 0600）。只使用路径，不要把 token 发到聊天或日志里。
+
+登录后可以看总览监控、翻文件、管理审阅包。把审阅链接发给别人之前，确认对方能打开同一个公网源站。
 
 ## 手动安装
 

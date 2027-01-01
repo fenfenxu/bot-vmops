@@ -11,11 +11,21 @@ Copy this whole prompt to the agent you already use (Codex, Claude Code, Cursor,
 ```
 Install and enable Bot VM Ops on this Linux machine. Run: npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
 Then open the installed bot-vm-ops Skill and follow its Setup exactly: if the bot-vm-ops binary is missing, run the Skill's own scripts/install.sh; then start the service, finish initial configuration, and run health checks. Report the result in one or two sentences. Never print the login token, and do not read the token file contents.
+After Setup succeeds, ask whether I want to open the console from a phone or another computer. If yes, follow the Skill's Remote access section: explain the two Cloudflare paths — a temporary trycloudflare.com URL with no account, and a stable hostname after Cloudflare sign-in. Wait for my choice before doing it. Never ask me for a Cloudflare password. When the public URL works, send me the link and tell me I can log in, view monitoring, browse files, create a review pack, and list bots.
 ```
 
 The Skill downloads the Linux binary, checks SHA-256, installs into your user directory, starts the service, and verifies health. You do not need sudo, and you do not need to install the CLI separately.
 
 Published packages target **Linux x86_64 and ARM64**. The prompt can fetch the Skill and binary from GitHub only after the public repository `fenfenxu/bot-vmops` is available and a Release is published.
+
+## Access from your phone or another computer
+
+The service still listens only on this machine. To open the panel from a phone, a Cloudflare Tunnel forwards a public HTTPS URL to the local port. Two paths:
+
+1. **Try it first, no Cloudflare account.** The agent can open a temporary `https://….trycloudflare.com` URL. The hostname stops working when the tunnel process stops. Anyone with the URL can see the login page; the console token still protects the panel.
+2. **Keep a stable address.** Sign in with the Cloudflare CLI (`cf`). If you do not have an account, create one on the login page. The agent only gives you the link and one-time code; it never asks for your password. After sign-in, if a domain is already on that Cloudflare account, bind a hostname such as `ops.example.com`. Cloudflare does **not** provide a default browsable hostname for a named tunnel: `*.cfargotunnel.com` is not a URL you can open, and `*.workers.dev` is a Workers hostname, not a Tunnel default. Without a domain, keep the temporary URL or add a domain to Cloudflare first.
+
+Details: [remote access](docs/user/remote-access.md).
 
 ## Using it through your agent
 
@@ -36,6 +46,7 @@ After install, talk to the agent in ordinary sentences. For example:
 
 **Review packs**
 - "Make a 24-hour share link for this folder."
+- "Mint a review link on the public URL and send it to me."
 - "Revoke that review link."
 
 **Bot management**
@@ -47,11 +58,16 @@ After install, talk to the agent in ordinary sentences. For example:
 - "The service looks down. Check it and start it again."
 
 **Remote access from a phone**
-- "I want to open the panel from my phone." Details: [remote access](docs/user/remote-access.md).
+- "I want to open the panel from my phone."
+- "Give me a temporary link first; I don't want to register Cloudflare yet."
+- "I already have a domain on Cloudflare. Bind a stable hostname."
+- "Open that link and confirm the login page loads."
 
 ## Prefer the web console?
 
-Open `http://127.0.0.1:9876` in a browser on the same machine. The login token file is `$HOME/.config/bot-vm-ops/token` (mode 0600). Use the path only; do not paste the token into chat or logs.
+Open `http://127.0.0.1:9876` in a browser on the same machine. If remote access is already set up, open the `https://` URL the agent gave you. The login token file is `$HOME/.config/bot-vm-ops/token` (mode 0600). Use the path only; do not paste the token into chat or logs.
+
+After login you can watch live metrics, browse files, and manage review packs. Before you send a review link to someone else, make sure they can reach the same public origin.
 
 ## Manual install
 

@@ -168,14 +168,20 @@ async fn start(cli: &Cli, serve: &ServeArgs) -> Result<serde_json::Value> {
         .stdin(std::process::Stdio::null())
         .stdout(log.try_clone().context("cannot clone service log handle")?)
         .stderr(log);
-    let child = command
+    let mut child = command
         .spawn()
         .context("cannot spawn the managed service")?;
     let pid = child.id();
 
     // A child that fails to bind exits immediately; catch that instead of
-    // reporting a ready service that is already gone.
+    // reporting a ready service that is already gone. The child is not
+    // reaped by this process right away, so an exited child can linger as a
+    // zombie that still appears in the process table. Ask the child handle.
     std::thread::sleep(Duration::from_millis(200));
+    let exited_early = |child: &mut std::process::Child| matches!(child.try_wait(), Ok(Some(_)));
+    if exited_early(&mut child) {
+        bail!("managed service pid {pid} exited during startup; see the service log");
+    }
     let started = platform::process_start_time(pid).with_context(|| {
         format!("managed service pid {pid} exited during startup; see the service log")
     })?;
@@ -186,8 +192,15 @@ async fn start(cli: &Cli, serve: &ServeArgs) -> Result<serde_json::Value> {
         serve: serve.clone(),
     };
     save_state(&paths, &state)?;
+    let status = readiness(&serve.bind).await;
+    // Readiness probes the bind address. If another service already listens
+    // there, that probe can succeed while our child failed to bind and exited.
+    if exited_early(&mut child) {
+        remove_state(&paths);
+        bail!("managed service pid {pid} exited during startup; see the service log");
+    }
     Ok(serde_json::json!({
-        "status": readiness(&serve.bind).await,
+        "status": status,
         "pid": pid,
         "start_time_unix_seconds": started,
     }))

@@ -94,6 +94,31 @@ fn skill_ships_an_installer_and_setup_handles_a_missing_binary() {
             || skill.contains("never print the login token"),
         "Setup must forbid printing the login token"
     );
+    assert!(
+        skill.contains("Remote access (Cloudflare)"),
+        "Setup must offer Cloudflare remote access after the service is healthy"
+    );
+    assert!(
+        skill.contains("scripts/remote-access.sh"),
+        "Remote access must use the bundled helper"
+    );
+    assert!(
+        skill.contains("trycloudflare.com"),
+        "Path A must name the temporary trycloudflare.com URL"
+    );
+    assert!(
+        skill.contains("cf auth login --no-browser"),
+        "Path B must sign in with cf auth login --no-browser"
+    );
+    assert!(
+        skill.contains("## Next steps"),
+        "the skill must guide first use after remote access"
+    );
+    let helper = skill_dir.join("scripts/remote-access.sh");
+    assert!(
+        helper.is_file(),
+        "skill must ship scripts/remote-access.sh so `npx skills add` can copy it"
+    );
 
     let help = Command::new("sh")
         .arg(&installer)
@@ -157,6 +182,8 @@ fn assert_skill_surface_was_parsed(spec: &CliSkillSpec) {
     require_invocation(spec, &["serve"], &[]);
     require_invocation(spec, &["serve"], &["token-file", "file-root"]);
     require_invocation(spec, &["serve"], &["web-origin"]);
+    require_invocation(spec, &["server", "start"], &["web-origin", "public-base"]);
+    require_invocation(spec, &["files", "mkdir"], &["json"]);
     require_invocation(spec, &["system", "current"], &["json"]);
     require_invocation(spec, &["bots", "list"], &["json"]);
     require_invocation(spec, &["doctor"], &["json"]);

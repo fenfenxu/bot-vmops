@@ -6,7 +6,7 @@
 
 | 技能 | 文本 | 安装位置 |
 | --- | --- | --- |
-| bot-vm-ops | `skills/bot-vm-ops/SKILL.md` 与 `skills/bot-vm-ops/scripts/install.sh` | `npx skills add fenfenxu/bot-vmops --skill bot-vm-ops`，README 与 `site/get-started.html` 指向它 |
+| bot-vm-ops | `skills/bot-vm-ops/SKILL.md`、`scripts/install.sh` 与 `scripts/remote-access.sh` | `npx skills add fenfenxu/bot-vmops --skill bot-vm-ops`，README 与 `site/get-started.html` 指向它 |
 | review-pack | `tests/fixtures/review-pack-SKILL.md` | 不在本仓库。这是 Grok Bot 技能库里那份文本的钉住副本，只给测试读，不作为可分发技能安装 |
 
 目标：agent 按技能原文操作时能够成功，并且技能里写出的子命令、旗标、路径、字段和真实二进制 / API 不一致时测试失败。
@@ -53,6 +53,7 @@ make test-skills
 | `bot-vm-ops health --json`（服务未起） | 非 0，stdout 为空。测试用一个刚关掉的 `127.0.0.1:<port>`，不用 9876 |
 | `bot-vm-ops serve`，以及 `--token-file` + `--file-root` | 旗标存在。场景另加临时 `--data-dir`、`--bind 127.0.0.1:0` 等隔离参数 |
 | `serve --web-origin https://<exact-host>` | `--web-origin` 出现在 `serve --help` |
+| `server start --web-origin` 与 `--public-base` | 远程访问后重启服务时使用；旗标出现在 `server start --help` |
 | `serve --bind 0.0.0.0:…` | 进程拒绝，错误含 loopback。技能要求只绑环回 |
 | `--server http://example.com`、`https://127.0.0.1`、`http://localhost`、非环回 IP | 在发起连接前拒绝 |
 | 服务起来之后的 `health --json` | 退出码 0，`schema_version` 为 1，`data.status` 为 `ready`，`data.version` 为字符串 |
@@ -93,8 +94,9 @@ make test-skills
 | token 不出现在文档命令的输出里 | 同上 | 是 | Setup / Connect 的安全约束 |
 | `doctor` 三态而不是把不可用当成 0 | 同上 | 是 | 「unavailable 不是 zero」 |
 | Skill 自带 `scripts/install.sh`，Setup 在缺二进制时运行该安装器 | `skill_ships_an_installer_and_setup_handles_a_missing_binary` | 是 | 对照 Skill 目录和 Setup 原文；安装器本身的下载与校验由 Python 工具测试覆盖 |
+| Skill 自带 `scripts/remote-access.sh`，Setup 之后提供 Remote access 与 Next steps | 同上，以及 `tests/test_remote_access.py` | 是 | 对照 Skill 原文；助手脚本的参数、幂等、不打印密钥由 Python 工具测试用假的 `cf` 覆盖。真实 trycloudflare 连通不在 `make test-skills` 里 |
 | 在 PATH、`$HOME/.local/bin`、`/workspace/bot-vm-ops/bin` 之间找二进制 | 无 | 否 | 后两条是安装路径或生产路径。测试直接调用构建出的二进制，等价于解析成功之后 |
-| 按平台把 serve 放进后台、配置 Cloudflare Tunnel | 无 | 否 | 技能要求不要把端口暴露到公网。测试只证明拒绝非环回 bind，以及 `--web-origin` 存在；不建隧道 |
+| 按平台把 serve 放进后台、配置 Cloudflare Tunnel | 部分 | 部分 | 技能要求不要把端口暴露到公网。自动化测试证明拒绝非环回 bind、`--web-origin` 存在，以及助手脚本不杀无关进程。真实 Cloudflare 登录和命名隧道需要用户自己的账号，不在无密钥 CI 里跑 |
 | agent 用一两句话汇报版本和健康 | 无 | 否 | 这是回复文案，不是 CLI 行为 |
 | npm 安装上的 `update --check` 真正查询 registry | 无 | 否 | 会访问网络。独立二进制这条失败路径已经覆盖，并与技能原文一致 |
 

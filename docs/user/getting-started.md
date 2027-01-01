@@ -1,6 +1,6 @@
 # 快速开始
 
-推荐把 [README](../../README.md) 里的 Prompt 复制给 Agent，由 Skill 完成安装、启动和探活。下面假设你手动操作，且 `bot-vm-ops` 已在 `PATH` 中。若用了 `$HOME/.local/bin`，把命令写成 `"$HOME/.local/bin/bot-vm-ops"`。
+推荐把 [README](../../README.md) 里的 Prompt 复制给 Agent，由 Skill 完成安装、启动和探活。Setup 成功后，若要从手机或其他电脑打开面板，让 Agent 按 Skill 的 Remote access 做 Cloudflare 访问，或按 [远程访问](remote-access.md) 自己操作。下面假设你手动操作，且 `bot-vm-ops` 已在 `PATH` 中。若用了 `$HOME/.local/bin`，把命令写成 `"$HOME/.local/bin/bot-vm-ops"`。
 
 ## 1. 检查环境
 

@@ -56,7 +56,8 @@
               <button type="button" class="btn btn-primary copy-btn" data-copy-target="agent-setup-prompt" data-i18n="start.prompt.copy">复制 Prompt</button>
             </div>
             <pre class="code-block copy-prompt-body" id="agent-setup-prompt" tabindex="0">请在这台 Linux 机器上安装并启用 Bot VM Ops。运行：npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
-然后打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 执行：若缺少 bot-vm-ops 二进制，用 Skill 自带的 scripts/install.sh 安装；接着启动服务、完成初始配置并做健康检查。完成后用一两句话汇报结果。不要打印登录 token，也不要读取 token 文件内容。</pre>
+然后打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 执行：若缺少 bot-vm-ops 二进制，用 Skill 自带的 scripts/install.sh 安装；接着启动服务、完成初始配置并做健康检查。完成后用一两句话汇报结果。不要打印登录 token，也不要读取 token 文件内容。
+Setup 成功后，询问我是否要从手机或另一台电脑打开控制台。如果要，按 Skill 的 Remote access 做 Cloudflare 访问：先说明两条路——不用账号的临时 trycloudflare.com 链接，以及登录 Cloudflare 后绑定域名的稳定地址。我同意后再执行。不要向我要 Cloudflare 密码。远程访问可用后，把链接发给我，并告诉我可以登录控制台、看监控、浏览文件、做审阅包、列出 Bot。</pre>
             <p class="copy-status" data-copy-status hidden aria-live="polite">已复制</p>
           </div>
 
