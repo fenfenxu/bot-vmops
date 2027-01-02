@@ -16,7 +16,7 @@ After Setup succeeds, ask whether I want to open the console from a phone or ano
 
 The Skill downloads the Linux binary, checks SHA-256, installs into your user directory, starts the service, and verifies health. You do not need sudo, and you do not need to install the CLI separately.
 
-Published packages target **Linux x86_64 and ARM64**. The prompt can fetch the Skill and binary from GitHub only after the public repository `fenfenxu/bot-vmops` is available and a Release is published.
+Published packages target **Linux x86_64 and ARM64**. The public repository [fenfenxu/bot-vmops](https://github.com/fenfenxu/bot-vmops) is available, and Release [v0.3.8](https://github.com/fenfenxu/bot-vmops/releases/tag/v0.3.8) is published. The prompt can fetch the Skill and binary from GitHub.
 
 ## Access from your phone or another computer
 

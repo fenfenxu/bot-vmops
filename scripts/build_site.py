@@ -174,6 +174,9 @@ def build() -> Path:
         "product.html",
         "get-started.html",
         "changelog.html",
+        "demo.html",
+        "demo.css",
+        "demo.js",
         "styles.css",
         "i18n.js",
     ]
