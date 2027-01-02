@@ -18,7 +18,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   color: var(--ink);
@@ -86,6 +86,7 @@ button, .btn {
   font-weight: 650;
   letter-spacing: -0.03em;
   font-size: 1.05rem;
+  white-space: nowrap;
 }
 .brand-mark {
   width: 28px;
@@ -113,6 +114,7 @@ button, .btn {
   border-radius: 8px;
   color: var(--ink-soft);
   font-size: 0.92rem;
+  white-space: nowrap;
 }
 .nav-links a:hover,
 .nav-links a.is-active {
@@ -241,15 +243,63 @@ button, .btn {
   animation: rise 0.9s 0.12s ease both;
 }
 .hero-stage-frame {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: 100%;
+  margin-left: 0;
   border-top: 1px solid rgba(183, 208, 198, 0.85);
   background:
     radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.55), transparent 55%),
     linear-gradient(180deg, #cfe6db 0%, #b9d8cb 100%);
-  padding: 36px 0 0;
+  padding: 28px 0 0;
   overflow: hidden;
   position: relative;
+}
+.hero-demo-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+.hero-demo-caption p {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.try-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.try-card {
+  display: block;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.try-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+.try-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+.try-card:hover { border-color: var(--teal); }
+.hero-demo {
+  display: block;
+  width: min(1240px, calc(100% - 24px));
+  height: min(72vh, 760px);
+  margin: 0 auto;
+  border: 1px solid #9fc0b3;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: #f7faf8;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.35) inset,
+    0 -18px 60px rgba(12, 70, 55, 0.14);
 }
 .hero-stage-frame::before {
   content: "";
@@ -760,6 +810,8 @@ button, .btn {
   font-weight: 600;
 }
 .ref-steps[open] summary::after { content: "收起"; }
+html[lang="en"] .ref-steps summary::after { content: "Expand"; }
+html[lang="en"] .ref-steps[open] summary::after { content: "Collapse"; }
 .ref-steps .steps { margin-top: 4px; }
 
 .tunnel-grid {
@@ -770,6 +822,30 @@ button, .btn {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
+.usage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.usage-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.usage-card h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.usage-card p, .usage-card li {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.usage-card ul { margin: 0; padding-left: 1.1rem; }
+.usage-card a { color: var(--teal); font-weight: 600; }
 .guide-card {
   padding: 22px;
   border: 1px solid var(--line);
@@ -800,7 +876,9 @@ button, .btn {
 
 @media (max-width: 900px) {
   .tunnel-grid,
-  .guide-cards { grid-template-columns: 1fr; }
+  .guide-cards,
+  .usage-grid,
+  .try-grid { grid-template-columns: 1fr; }
 }
 
 .change {

@@ -18,12 +18,14 @@
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Bot VM Ops</a>
       <nav class="nav-links" data-i18n-attr="aria-label:nav.main" aria-label="主导航">
         <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="demo.html" data-i18n="nav.demo">演示</a>
         <a class="is-active" href="get-started.html" data-i18n="nav.start">快速开始</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新</a>
         <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
       <div class="nav-cta">
         <div class="lang-switch" data-lang-switch></div>
+        <a class="btn btn-ghost" href="demo.html" data-i18n="nav.demo">演示</a>
         <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
         <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
       </div>
@@ -41,8 +43,8 @@
     <section class="section" style="padding-top:8px">
       <div class="wrap">
         <div class="audience-switch" role="tablist" data-i18n-attr="aria-label:start.pathLabel" aria-label="安装路径">
-          <button type="button" class="audience-tab is-active" role="tab" aria-selected="true" data-audience="agent" id="tab-agent">For Agent</button>
-          <button type="button" class="audience-tab" role="tab" aria-selected="false" data-audience="human" id="tab-human">For Human</button>
+          <button type="button" class="audience-tab is-active" role="tab" aria-selected="true" data-audience="agent" id="tab-agent" data-i18n="start.tab.agent">给 Agent</button>
+          <button type="button" class="audience-tab" role="tab" aria-selected="false" data-audience="human" id="tab-human" data-i18n="start.tab.human">自己安装</button>
         </div>
         <p class="audience-hint" id="audience-hint" data-i18n="start.hint.agent">Agent 路径：复制下方 Prompt → 安装 Skill → Skill 自己装二进制并按 Setup 启用。Web 面板可选。</p>
 
@@ -53,34 +55,37 @@
                 <h3 data-i18n="start.prompt.title">一键复制给 Agent 的 Prompt</h3>
                 <p data-i18n="start.prompt.lede">只做一件事：把 Prompt 交给 Agent。它安装 Skill，Skill 再安装二进制、启动并探活。不要打印登录 token。</p>
               </div>
-              <button type="button" class="btn btn-primary copy-btn" data-copy-target="agent-setup-prompt" data-i18n="start.prompt.copy">复制 Prompt</button>
+              <button type="button" class="btn btn-primary copy-btn" data-copy-prompt data-i18n="start.prompt.copy">复制 Prompt</button>
             </div>
-            <pre class="code-block copy-prompt-body" id="agent-setup-prompt" tabindex="0">请在这台 Linux 机器上安装并启用 Bot VM Ops。运行：npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
+            <pre class="code-block copy-prompt-body" id="agent-setup-prompt" data-locale-show="zh-CN" tabindex="0">请在这台 Linux 机器上安装并启用 Bot VM Ops。运行：npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
 然后打开刚安装的 bot-vm-ops Skill，严格按其中的 Setup 执行：若缺少 bot-vm-ops 二进制，用 Skill 自带的 scripts/install.sh 安装；接着启动服务、完成初始配置并做健康检查。完成后用一两句话汇报结果。不要打印登录 token，也不要读取 token 文件内容。
 Setup 成功后，询问我是否要从手机或另一台电脑打开控制台。如果要，按 Skill 的 Remote access 做 Cloudflare 访问：先说明两条路——不用账号的临时 trycloudflare.com 链接，以及登录 Cloudflare 后绑定域名的稳定地址。我同意后再执行。不要向我要 Cloudflare 密码。远程访问可用后，把链接发给我，并告诉我可以登录控制台、看监控、浏览文件、做审阅包、列出 Bot。</pre>
+            <pre class="code-block copy-prompt-body" id="agent-setup-prompt-en" data-locale-show="en" hidden tabindex="0">Install and enable Bot VM Ops on this Linux machine. Run: npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes
+Then open the installed bot-vm-ops Skill and follow its Setup exactly: if the bot-vm-ops binary is missing, run the Skill's own scripts/install.sh; then start the service, finish initial configuration, and run health checks. Report the result in one or two sentences. Never print the login token, and do not read the token file contents.
+After Setup succeeds, ask whether I want to open the console from a phone or another computer. If yes, follow the Skill's Remote access section: explain the two Cloudflare paths — a temporary trycloudflare.com URL with no account, and a stable hostname after Cloudflare sign-in. Wait for my choice before doing it. Never ask me for a Cloudflare password. When the public URL works, send me the link and tell me I can log in, view monitoring, browse files, create a review pack, and list bots.</pre>
             <p class="copy-status" data-copy-status hidden aria-live="polite">已复制</p>
           </div>
 
           <details class="ref-steps">
-            <summary>命令拆解（可选对照）</summary>
+            <summary data-i18n="start.breakdown">命令拆解（可选对照）</summary>
             <div class="steps">
               <article class="step">
                 <div>
-                  <h3>安装 Skill</h3>
-                  <p>需要 Node.js/npm。Skill 目录会带上 <code>scripts/install.sh</code>。</p>
+                  <h3 data-i18n="start.skill.title">安装 Skill</h3>
+                  <p data-i18n="start.skill.body">需要 Node.js/npm。Skill 目录会带上 scripts/install.sh。</p>
                   <pre class="code-block"><span class="prompt">$</span> npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes</pre>
                 </div>
               </article>
               <article class="step">
                 <div>
-                  <h3>按 Skill Setup 安装并启用</h3>
-                  <p>缺二进制时运行 Skill 自带安装器，再启动、探活、汇报。见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md → Setup</a>。默认服务仍是 <code>127.0.0.1:9876</code>。</p>
+                  <h3 data-i18n="start.setup.title">按 Skill Setup 安装并启用</h3>
+                  <p data-i18n-html data-i18n="start.setup.body">缺二进制时运行 Skill 自带安装器，再启动、探活、汇报。见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md → Setup</a>。默认服务仍是 127.0.0.1:9876。</p>
                 </div>
               </article>
               <article class="step">
                 <div>
-                  <h3>可选：给人开 Web（Cloudflare Tunnel）</h3>
-                  <p>公网域名指到 <code>http://127.0.0.1:9876</code>，并用 <code>--web-origin</code>。详见下方 Tunnel 一节；Setup 不会替你裸暴露端口。</p>
+                  <h3 data-i18n="start.optionalRemote.title">可选：给人开 Web（Cloudflare Tunnel）</h3>
+                  <p data-i18n="start.optionalRemote.body">公网域名指到 http://127.0.0.1:9876，并用 --web-origin。详见下方远程访问一节；Setup 不会替你裸暴露端口。</p>
                 </div>
               </article>
             </div>
@@ -91,8 +96,8 @@ Setup 成功后，询问我是否要从手机或另一台电脑打开控制台�
           <div class="steps">
             <article class="step">
               <div>
-                <h3>安装到用户目录</h3>
-                <p>Linux x86_64 / ARM64。无需 sudo、Rust 或 Docker。</p>
+                <h3 data-i18n="start.human.install.title">安装到用户目录</h3>
+                <p data-i18n="start.human.install.body">Linux x86_64 / ARM64。无需 sudo、Rust 或 Docker。</p>
                 <pre class="code-block"><span class="prompt">$</span> curl -fsSL https://github.com/fenfenxu/bot-vmops/releases/latest/download/install.sh -o /tmp/install.sh
 <span class="prompt">$</span> sh /tmp/install.sh
 <span class="prompt">$</span> bot-vm-ops --version</pre>
@@ -100,33 +105,18 @@ Setup 成功后，询问我是否要从手机或另一台电脑打开控制台�
             </article>
             <article class="step">
               <div>
-                <h3>启动服务</h3>
-                <p>默认 <code>127.0.0.1:9876</code>。同机浏览器可先打开本机地址自测；跨机访问请走 Tunnel，不要直接把端口暴露到公网。</p>
-                <pre class="code-block"><span class="prompt">$</span> bot-vm-ops serve
-<span class="comment"># 本机自测</span>
+                <h3 data-i18n="start.human.start.title">启动服务</h3>
+                <p data-i18n="start.human.start.body">默认 127.0.0.1:9876。同机浏览器可先打开本机地址自测；跨机访问请走 Tunnel，不要直接把端口暴露到公网。</p>
+                <pre class="code-block"><span class="prompt">$</span> bot-vm-ops serve --file-root "$HOME"
+<span class="comment"># local check</span>
 http://127.0.0.1:9876</pre>
               </div>
             </article>
             <article class="step">
               <div>
-                <h3>用 Cloudflare Tunnel 做域名访问</h3>
-                <p>本机绑定解决不了「另一台设备 / 手机浏览器怎么打开」。推荐 Cloudflare Tunnel：账号 → Tunnel → 域名指到本机服务。</p>
-                <ol class="guide-list">
-                  <li>注册并登录 <a href="https://dash.cloudflare.com/" target="_blank" rel="noreferrer">Cloudflare</a>，把域名接入（或用账号提供的试用域名）。</li>
-                  <li>Zero Trust → Networks → Tunnels → Create：生成安装命令或 token（保存到本机文件，权限 600，勿贴进聊天）。</li>
-                  <li>在跑 <code>bot-vm-ops</code> 的机器安装 <code>cloudflared</code>，用 token 常驻运行 Tunnel。</li>
-                  <li>Public Hostname：例如 <code>ops.example.com</code> → Service <code>http://127.0.0.1:9876</code>。</li>
-                  <li>重启服务时带上公开 Origin（须与浏览器地址栏完全一致，含 <code>https</code>）：</li>
-                </ol>
-                <pre class="code-block"><span class="prompt">$</span> bot-vm-ops serve --web-origin https://ops.example.com</pre>
-                <p class="step-note">登录用配置目录里的 token 文件内容；不要提交或截图 token。<code>CF-Connecting-IP</code> 会被用于登录限流。</p>
-              </div>
-            </article>
-            <article class="step">
-              <div>
-                <h3>打开面板并登录</h3>
-                <p>浏览器打开你的 HTTPS 域名（或本机 <code>http://127.0.0.1:9876</code>），粘贴 token 登录。侧栏可进实时监控、历史、进程、Bot、文件、审计。</p>
-                <pre class="code-block"><span class="comment"># 默认 token 路径示例（XDG）；只读取，不要打印到日志</span>
+                <h3 data-i18n="start.human.login.title">打开面板并登录</h3>
+                <p data-i18n="start.human.login.body">浏览器打开本机地址或你的 HTTPS 域名，粘贴 token 登录。侧栏可进实时监控、历史、进程、文件、审阅包、Bot、审计。</p>
+                <pre class="code-block"><span class="comment" data-i18n="start.human.login.comment"># 默认 token 路径示例（XDG）；只读取，不要打印到日志</span>
 ~/.config/bot-vm-ops/token</pre>
               </div>
             </article>
@@ -135,70 +125,116 @@ http://127.0.0.1:9876</pre>
       </div>
     </section>
 
+    <section class="section" id="usage">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="usage.title">装好之后怎么用</h2>
+          <p data-i18n="usage.lede">先打开演示看界面，再在自己的机器上按下面做。也可以直接对 Agent 说这些事。</p>
+        </div>
+        <div class="usage-grid">
+          <article class="usage-card">
+            <h3 data-i18n="usage.monitor.title">监控与进程</h3>
+            <ul>
+              <li data-i18n="usage.monitor.1">浏览器登录后看实时总览：CPU、内存、磁盘、网络。</li>
+              <li data-i18n="usage.monitor.2">历史页可回看 1 小时到数天的曲线。</li>
+              <li data-i18n="usage.monitor.3">进程页可搜索，并按 CPU 或内存排序。</li>
+              <li data-i18n="usage.monitor.4">对 Agent 说：「现在 CPU、内存和磁盘怎么样？」</li>
+            </ul>
+          </article>
+          <article class="usage-card">
+            <h3 data-i18n="usage.files.title">文件</h3>
+            <ul>
+              <li data-i18n="usage.files.1">启动时加 --file-root，或之后用 roots add 授权目录。</li>
+              <li data-i18n="usage.files.2">网页里可浏览、预览、编辑授权目录内的文件。</li>
+              <li data-i18n="usage.files.3">对 Agent 说：「列出家目录里的文件。」「预览 notes/todo.md。」</li>
+            </ul>
+          </article>
+          <article class="usage-card">
+            <h3 data-i18n="usage.review.title">审阅包</h3>
+            <ul>
+              <li data-i18n="usage.review.1">把本机一个目录登记为审阅包，文件不会上传到对象存储。</li>
+              <li data-i18n="usage.review.2">生成带有效期的链接发给别人；对方打开即可预览，不需要控制台 token。</li>
+              <li data-i18n="usage.review.3">对 Agent 说：「把这个目录做成一个 24 小时有效的分享链接。」</li>
+            </ul>
+          </article>
+          <article class="usage-card">
+            <h3 data-i18n="usage.bots.title">Bot</h3>
+            <ul>
+              <li data-i18n="usage.bots.1">在配置目录放置 bots.json 后重启服务，控制台会出现 Bot 页。</li>
+              <li data-i18n="usage.bots.2">可看状态、资源、有界日志和诊断。</li>
+              <li data-i18n="usage.bots.3">对 Agent 说：「列出这台机器上登记的 Bot。」「看看 worker-a 最近的日志。」</li>
+            </ul>
+          </article>
+          <article class="usage-card">
+            <h3 data-i18n="usage.remote.title">远程访问</h3>
+            <ul>
+              <li data-i18n="usage.remote.1">服务默认只听 127.0.0.1。不要把端口直接暴露到公网。</li>
+              <li data-i18n="usage.remote.2">可先用临时 trycloudflare.com 链接；长期地址再登录 Cloudflare 绑定域名。</li>
+              <li data-i18n="usage.remote.3">对 Agent 说：「我想用手机打开面板。」不要把 Cloudflare 密码或登录 token 发给任何人。</li>
+            </ul>
+          </article>
+          <article class="usage-card">
+            <h3 data-i18n="usage.demo.title">先看演示</h3>
+            <p data-i18n="usage.demo.body">安装前可以打开交互演示。演示使用本地假数据，不会连接真实服务。</p>
+            <p style="margin-top:12px"><a href="demo.html" data-i18n="home.openDemo">打开交互演示</a> · <a href="cli.html" data-i18n="home.openCli">看 CLI 演示</a> · <a href="agent.html" data-i18n="home.openAgent">看 Agent 演示</a> · <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="tunnel">
       <div class="wrap">
         <div class="section-head">
-          <h2>用 Cloudflare Tunnel 做域名访问</h2>
-          <p>解决「服务已起来，但只能本机看」的问题。服务继续听 127.0.0.1；公网只走 Cloudflare 边缘到 Tunnel。</p>
+          <h2 data-i18n="start.tunnel.title">用 Cloudflare Tunnel 做域名访问</h2>
+          <p data-i18n="start.tunnel.lede">解决「服务已起来，但只能本机看」的问题。服务继续听 127.0.0.1；公网只走 Cloudflare 边缘到 Tunnel。</p>
         </div>
         <div class="cap-grid tunnel-grid">
           <article class="cap">
-            <h3>1. 账号与域名</h3>
-            <p>注册 Cloudflare，把域名 DNS 交由 Cloudflare 代理（橙云）。没有自有域名时，先用 Cloudflare 文档中的试用 / 快速隧道方案验证连通，再生产环境再绑正式域名。</p>
+            <h3 data-i18n="start.tunnel.1.title">1. 账号与域名</h3>
+            <p data-i18n="start.tunnel.1.body">没有账号时可先用临时 trycloudflare.com 链接。长期地址需要把域名放到 Cloudflare 账号上。</p>
           </article>
           <article class="cap">
-            <h3>2. 创建 Tunnel</h3>
-            <p>Dashboard → Zero Trust → Tunnels。创建后得到安装命令或 token。把 token 写到本机文件（如 <code>data/tunnel-token</code>），权限 600；进程用 <code>cloudflared tunnel run --token-file …</code> 常驻。</p>
+            <h3 data-i18n="start.tunnel.2.title">2. 创建 Tunnel</h3>
+            <p data-i18n="start.tunnel.2.body">Agent 可按 Skill 的 Remote access 操作。token 写到本机文件，权限 600，不要贴进聊天。</p>
           </article>
           <article class="cap">
-            <h3>3. 主机名映射</h3>
-            <p>Public Hostname 指到 <code>http://127.0.0.1:9876</code>（或你改过的本机端口）。DNS CNAME 一般由 Tunnel 自动写入。</p>
+            <h3 data-i18n="start.tunnel.3.title">3. 主机名映射</h3>
+            <p data-i18n="start.tunnel.3.body">Public Hostname 指到 http://127.0.0.1:9876。Cloudflare 不会给命名隧道一个可直接打开的默认域名。</p>
           </article>
           <article class="cap">
-            <h3>4. 对齐 Origin</h3>
-            <p><code>serve --web-origin https://你的域名</code> 必须与浏览器 Origin 完全一致，否则会话 / CSRF 会失败。改域名或协议后需重启服务。</p>
+            <h3 data-i18n="start.tunnel.4.title">4. 对齐 Origin</h3>
+            <p data-i18n="start.tunnel.4.body">serve --web-origin 必须与浏览器地址栏完全一致，否则会话会失败。</p>
           </article>
         </div>
-        <pre class="code-block" style="margin-top:22px"><span class="comment"># 示意：token 文件勿泄露；路径按你的机器调整</span>
+        <pre class="code-block" style="margin-top:22px"><span class="comment" data-i18n="start.tunnel.comment"># 示意：token 文件勿泄露；路径按你的机器调整</span>
 <span class="prompt">$</span> cloudflared tunnel --no-autoupdate run --token-file "$HOME/.config/bot-vm-ops/tunnel-token"
 <span class="prompt">$</span> bot-vm-ops serve --web-origin https://ops.example.com</pre>
-        <p class="step-note" style="margin-top:14px">产品站本身在 <a href="https://ops.example.com/">ops.example.com</a>。你自己的面板域名请另建 Tunnel 主机名，不要覆盖别人的映射。</p>
       </div>
     </section>
 
     <section class="section" id="next" style="padding-top:0">
       <div class="wrap">
         <div class="section-head">
-          <h2>接下来怎么用</h2>
-          <p>装完只是开始。按角色继续：人看 Web，Agent 走 Skill / CLI。</p>
+          <h2 data-i18n="start.next.title">接下来</h2>
+          <p data-i18n="start.next.lede">人看 Web，Agent 走 Skill / CLI。源码与文档在 GitHub。</p>
         </div>
         <div class="guide-cards">
           <article class="guide-card">
-            <h3>查看 Web 面板</h3>
-            <p>登录后从侧栏进入：实时监控、历史趋势、进程、Bot、授权目录文件、审计。文件与危险操作有二次确认；不可读指标会标 unavailable，不会假装成 0。</p>
-            <ul>
-              <li>本机：<code>http://127.0.0.1:9876</code></li>
-              <li>远程：你的 Tunnel HTTPS 域名 + 匹配的 <code>--web-origin</code></li>
-              <li>Token：配置目录中的文件，勿提交仓库</li>
-            </ul>
+            <h3 data-i18n="start.next.web.title">查看 Web 面板</h3>
+            <p data-i18n="start.next.web.body">登录后从侧栏进入实时监控、历史、进程、文件、审阅包、Bot、审计。不可读指标会标 unavailable。</p>
           </article>
           <article class="guide-card">
-            <h3>使用 Skills</h3>
-            <p>仓库 <code>skills/bot-vm-ops/</code> 含自带安装器、<strong>Setup</strong>（装二进制 / 启服务 / 探活）与日常 Inspect / Change 约定。</p>
-            <pre class="code-block"><span class="comment"># 只装 Skill；缺 CLI 时 Setup 会自己安装</span>
-<span class="prompt">$</span> npx --yes skills add fenfenxu/bot-vmops --skill bot-vm-ops --yes</pre>
-            <p>说明见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>。首次启用先走 Setup；之后先 <code>health --json</code>，再查系统 / Bot；改文件前确认路径在已授权根内。</p>
+            <h3 data-i18n="start.next.skill.title">使用 Skills</h3>
+            <p data-i18n-html data-i18n="start.next.skill.body">说明见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/skills/bot-vm-ops/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>。首次启用先走 Setup；之后先 health --json。</p>
           </article>
           <article class="guide-card">
-            <h3>CLI</h3>
-            <p>JSON 写 stdout、日志写 stderr。常用只读命令：</p>
+            <h3 data-i18n="start.next.cli.title">CLI</h3>
+            <p data-i18n="start.next.cli.body">JSON 写 stdout、日志写 stderr。日常优先走 CLI / Skill。</p>
             <pre class="code-block"><span class="prompt">$</span> bot-vm-ops doctor --json
-<span class="prompt">$</span> bot-vm-ops processes list --sort memory --limit 20 --json
-<span class="prompt">$</span> bot-vm-ops bots diagnose &lt;id&gt; --from &lt;ms&gt; --to &lt;ms&gt; --json</pre>
-            <p>日常优先走 CLI / Skill；不要把任意 shell 当替代品。</p>
+<span class="prompt">$</span> bot-vm-ops processes list --sort memory --limit 20 --json</pre>
           </article>
         </div>
-        <p style="margin-top:28px;color:var(--muted)" data-i18n="start.docsHtml" data-i18n-html>更细的分发与平台说明见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/docs/distribution.md" target="_blank" rel="noreferrer">docs/distribution.md</a>。</p>
+        <p style="margin-top:28px;color:var(--muted)" data-i18n="start.docsHtml" data-i18n-html>更细的说明见 <a href="https://github.com/fenfenxu/bot-vmops/blob/main/docs/user/daily-use.md" target="_blank" rel="noreferrer">docs/user/daily-use.md</a> 与 <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>。</p>
       </div>
     </section>
   </main>
@@ -209,6 +245,7 @@ http://127.0.0.1:9876</pre>
       <div class="footer-links">
         <a href="index.html" data-i18n="nav.home">首页</a>
         <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="demo.html" data-i18n="nav.demo">演示</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新</a>
         <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
       </div>
@@ -223,10 +260,7 @@ http://127.0.0.1:9876</pre>
         human: document.getElementById("panel-human")
       };
       var hint = document.getElementById("audience-hint");
-      var hints = {
-        agent: "start.hint.agent",
-        human: "start.hint.human"
-      };
+      var hints = { agent: "start.hint.agent", human: "start.hint.human" };
 
       function t(key, fallback) {
         try {
@@ -235,6 +269,15 @@ http://127.0.0.1:9876</pre>
           }
         } catch (err) {}
         return fallback || key;
+      }
+
+      function locale() {
+        try {
+          if (window.BotVmOpsI18n && typeof window.BotVmOpsI18n.detect === "function") {
+            return window.BotVmOpsI18n.detect();
+          }
+        } catch (err) {}
+        return "zh-CN";
       }
 
       function show(audience) {
@@ -252,12 +295,7 @@ http://127.0.0.1:9876</pre>
           else panel.setAttribute("hidden", "");
         });
         hint.setAttribute("data-i18n", hints[audience]);
-        hint.textContent = t(
-          hints[audience],
-          audience === "human"
-            ? "Human 路径：安装 → 启动 → Cloudflare Tunnel 域名访问 → 浏览器登录。再给 Agent 装 Skill。"
-            : "Agent 路径：复制下方 Prompt → 安装 Skill → Skill 自己装二进制并按 Setup 启用。Web 面板可选。"
-        );
+        hint.textContent = t(hints[audience], hint.textContent);
         if (history.replaceState) {
           history.replaceState(null, "", audience === "agent" ? "#agent" : "#human");
         }
@@ -270,7 +308,11 @@ http://127.0.0.1:9876</pre>
       });
 
       var initial = (location.hash || "").replace(/^#/, "").toLowerCase();
-      show(initial === "human" ? "human" : "agent");
+      show(initial === "human" ? "human" : initial === "usage" ? "agent" : "agent");
+      if (initial === "usage") {
+        var usage = document.getElementById("usage");
+        if (usage) usage.scrollIntoView();
+      }
 
       function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -295,9 +337,9 @@ http://127.0.0.1:9876</pre>
         });
       }
 
-      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+      document.querySelectorAll("[data-copy-prompt]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var id = btn.getAttribute("data-copy-target");
+          var id = locale() === "en" ? "agent-setup-prompt-en" : "agent-setup-prompt";
           var el = document.getElementById(id);
           if (!el) return;
           var root = btn.closest("[data-copy-root]") || document;

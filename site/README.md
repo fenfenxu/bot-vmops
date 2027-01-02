@@ -1,6 +1,8 @@
 # 产品站（Marketing Site）
 
-纯静态站：首页、产品说明、快速开始、更新说明。与内嵌控制台 `web/` 分离，不嵌入 Rust 二进制。
+纯静态站：首页、产品说明、交互演示、快速开始、更新说明。与内嵌控制台 `web/` 分离，不嵌入 Rust 二进制。
+
+`demo.html` 是本地假数据控制台，可在安装前点击总览、历史、进程、文件、审阅包和 Bot。`cli.html` 可点选真实 CLI 命令并查看 JSON。`agent.html` 可按步骤看 Agent 对话。它们不请求真实 `bot-vm-ops` 服务，也不包含真实 token。审阅包没有 CLI 子命令，演示按 Skill 文档展示 `files mkdir` 与本机管理接口。
 
 ## 语言
 
@@ -21,7 +23,7 @@ make site
 python3 -m http.server 8765 --directory site/dist --bind 127.0.0.1
 ```
 
-浏览器打开 `http://127.0.0.1:8765/`。
+浏览器打开 `http://127.0.0.1:8765/`。演示页：`http://127.0.0.1:8765/demo.html`。
 
 ## 部署（Cloudflare Workers）
 

@@ -19,12 +19,14 @@
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Bot VM Ops</a>
       <nav class="nav-links" data-i18n-attr="aria-label:nav.main" aria-label="主导航">
         <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="demo.html" data-i18n="nav.demo">演示</a>
         <a href="get-started.html" data-i18n="nav.start">快速开始</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新</a>
         <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
       <div class="nav-cta">
         <div class="lang-switch" data-lang-switch></div>
+        <a class="btn btn-ghost" href="demo.html" data-i18n="nav.demo">演示</a>
         <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>
         <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
       </div>
@@ -39,54 +41,35 @@
           <p class="headline" data-i18n="home.headline">给 Bot 主机的轻量 Linux 运维面板</p>
           <p class="lede" data-i18n="home.lede">实时监控、历史趋势、授权文件管理、Bot 诊断；JSON CLI 与 Skill 给 Agent 用。一个 Rust 二进制，跑在 Linux x86_64 / ARM64。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
+            <a class="btn btn-primary" href="demo.html" data-i18n="home.openDemo">打开交互演示</a>
+            <a class="btn btn-ghost" href="cli.html" data-i18n="home.openCli">看 CLI 演示</a>
+            <a class="btn btn-ghost" href="agent.html" data-i18n="home.openAgent">看 Agent 演示</a>
+            <a class="btn btn-ghost" href="get-started.html" data-i18n="nav.start">快速开始</a>
             <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer" data-i18n="nav.viewGithub">查看 GitHub</a>
           </div>
         </div>
       </div>
       <div class="hero-stage">
-        <div class="hero-stage-frame" data-i18n-attr="aria-label:home.mockLabel" aria-label="产品界面示意">
-          <div class="console-mock">
-            <aside class="console-side">
-              <div class="mini-brand"><span class="dot"></span>Bot VM Ops</div>
-              <div class="console-nav">
-                <span class="on" data-i18n="home.mock.live">实时监控</span>
-                <span data-i18n="home.mock.history">历史</span>
-                <span data-i18n="home.mock.processes">进程</span>
-                <span>Bot</span>
-                <span data-i18n="home.mock.files">文件</span>
-                <span data-i18n="home.mock.audit">审计</span>
-              </div>
-            </aside>
-            <div class="console-main">
-              <div class="console-top">
-                <h2 data-i18n="home.mock.live">实时监控</h2>
-                <small data-i18n="home.mock.connected">本机 · 127.0.0.1:9876 · 已连接</small>
-              </div>
-              <div class="metric-row">
-                <div class="metric"><label>CPU</label><strong>23.4%</strong><div class="bar"><i style="width:23%"></i></div></div>
-                <div class="metric"><label data-i18n="home.mock.memory">内存</label><strong>61%</strong><div class="bar"><i style="width:61%"></i></div></div>
-                <div class="metric"><label data-i18n="home.mock.netIn">网络入</label><strong>1.2 MB/s</strong><div class="bar"><i style="width:34%"></i></div></div>
-                <div class="metric"><label data-i18n="home.mock.procs">进程</label><strong>186</strong><div class="bar"><i style="width:48%"></i></div></div>
-              </div>
-              <div class="chart-row">
-                <div class="chart-card">
-                  <header><span data-i18n="home.mock.cpuTrend">CPU 趋势</span><span data-i18n="home.mock.last5">最近 5 分钟</span></header>
-                  <svg class="spark" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
-                    <polyline fill="none" stroke="#0f9485" stroke-width="2.2" points="0,70 20,62 40,66 60,48 80,52 100,40 120,44 140,28 160,36 180,30 200,42 220,34 240,38 260,24 280,32 300,26 320,30" />
-                    <polyline fill="rgba(15,148,133,0.12)" stroke="none" points="0,96 0,70 20,62 40,66 60,48 80,52 100,40 120,44 140,28 160,36 180,30 200,42 220,34 240,38 260,24 280,32 300,26 320,30 320,96" />
-                  </svg>
-                </div>
-                <div class="chart-card">
-                  <header><span data-i18n="home.mock.memTrend">内存趋势</span><span>RSS</span></header>
-                  <svg class="spark" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
-                    <polyline fill="none" stroke="#438fc2" stroke-width="2.2" points="0,55 40,52 80,50 120,48 160,46 200,44 240,42 280,40 320,38" />
-                    <polyline fill="rgba(67,143,194,0.12)" stroke="none" points="0,96 0,55 40,52 80,50 120,48 160,46 200,44 240,42 280,40 320,38 320,96" />
-                  </svg>
-                </div>
-              </div>
-            </div>
+        <div class="hero-stage-frame">
+          <div class="hero-demo-caption wrap">
+            <p data-i18n="home.demoCaption">下面是可点击的控制台演示，全部为本地假数据，不会连接真实主机。</p>
+            <a class="btn btn-primary" href="demo.html" data-i18n="home.openDemoFull">全屏打开演示</a>
           </div>
+          <iframe class="hero-demo" src="demo.html?embed=1" title="Bot VM Ops demo console" data-i18n-attr="title:home.demoFrameTitle"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="try">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="home.tryTitle">安装前先看三种用法</h2>
+          <p data-i18n="home.tryLede">网页控制台、CLI 终端、Agent 对话都可以先点一遍。全部是本地假数据。</p>
+        </div>
+        <div class="try-grid">
+          <a class="try-card" href="demo.html"><h3 data-i18n="home.try.console.title">网页控制台</h3><p data-i18n="home.try.console.body">点侧栏看实时总览、历史、进程、文件、审阅包和 Bot。</p></a>
+          <a class="try-card" href="cli.html"><h3 data-i18n="home.try.cli.title">CLI 终端</h3><p data-i18n="home.try.cli.body">点选或输入真实命令，查看对应的 JSON 输出。</p></a>
+          <a class="try-card" href="agent.html"><h3 data-i18n="home.try.agent.title">Agent 对话</h3><p data-i18n="home.try.agent.body">用大白话提问，看 Agent 调用后再用人话回复。</p></a>
         </div>
       </div>
     </section>
@@ -162,8 +145,9 @@ https://ops.example.com/get-started#agent</pre>
           <h2 data-i18n="home.ctaTitle">在你的 Bot 主机上跑起来</h2>
           <p data-i18n="home.ctaLede">开源 Apache-2.0。装完打开本机面板，或把 CLI 交给 Agent。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="get-started.html" data-i18n="nav.start">快速开始</a>
-            <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">Star on GitHub</a>
+            <a class="btn btn-primary" href="demo.html" data-i18n="home.openDemo">打开交互演示</a>
+            <a class="btn btn-ghost" href="get-started.html" data-i18n="nav.start">快速开始</a>
+            <a class="btn btn-ghost" href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer" data-i18n="home.starGithub">在 GitHub 上 Star</a>
           </div>
         </div>
       </div>
@@ -175,6 +159,7 @@ https://ops.example.com/get-started#agent</pre>
       <div>© Bot VM Ops · Apache-2.0 · v__VERSION__</div>
       <div class="footer-links">
         <a href="product.html" data-i18n="nav.product">产品</a>
+        <a href="demo.html" data-i18n="nav.demo">演示</a>
         <a href="get-started.html" data-i18n="nav.start">快速开始</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新</a>
         <a href="https://github.com/fenfenxu/bot-vmops" target="_blank" rel="noreferrer">GitHub</a>

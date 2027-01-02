@@ -16,7 +16,7 @@ Setup 成功后，询问我是否要从手机或另一台电脑打开控制台�
 
 Skill 会自己下载 Linux 二进制、校验 SHA-256、装到用户目录、启动服务并探活。不需要 sudo，也不需要你再单独装一遍 CLI。
 
-已发布安装包面向 **Linux x86_64 和 ARM64**。公开仓库 `fenfenxu/bot-vmops` 上线并发布 Release 之后，上述 Prompt 才能从 GitHub 拉到 Skill 和二进制。
+已发布安装包面向 **Linux x86_64 和 ARM64**。公开仓库 [fenfenxu/bot-vmops](https://github.com/fenfenxu/bot-vmops) 已上线，Release [v0.3.8](https://github.com/fenfenxu/bot-vmops/releases/tag/v0.3.8) 已发布。上述 Prompt 可以从 GitHub 拉取 Skill 和二进制。
 
 ## 从手机或其他电脑访问
 
