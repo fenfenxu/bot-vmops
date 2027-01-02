@@ -177,6 +177,10 @@ def build() -> Path:
         "demo.html",
         "demo.css",
         "demo.js",
+        "cli.html",
+        "cli-demo.js",
+        "agent.html",
+        "agent-demo.js",
         "styles.css",
         "i18n.js",
     ]

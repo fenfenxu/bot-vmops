@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-meta="meta.title.cli">CLI 演示 — Bot VM Ops</title>
+  <meta name="description" data-i18n-meta="meta.desc.cli" content="Bot VM Ops CLI 交互演示。点选真实命令，查看本地假 JSON 输出。" />
+  <link rel="stylesheet" href="demo.css" />
+  <script src="i18n.js" defer></script>
+  <script src="cli-demo.js" defer></script>
+</head>
+<body class="demo-body try-body">
+  <div class="demo-banner" role="status">
+    <strong data-i18n="demo.bannerTitle">演示数据</strong>
+    <span data-i18n="cli.bannerBody">这是本地假数据终端。命令名与 JSON 字段按真实 CLI，不会连接真实服务，也不包含真实 token。</span>
+    <a href="demo.html" data-i18n="nav.console">控制台</a>
+    <a href="agent.html" data-i18n="nav.agent">Agent</a>
+    <a href="index.html" data-i18n="demo.backSite">返回产品站</a>
+    <div class="lang-switch" data-lang-switch></div>
+  </div>
+  <main class="try-shell">
+    <header class="try-head">
+      <div>
+        <div class="eyebrow">JSON CLI</div>
+        <h1 data-i18n="cli.title">CLI 用起来是什么样</h1>
+        <p data-i18n="cli.lede">点一条真实存在的命令，或自己输入。stdout 里是与产品相同结构的 JSON。审阅包没有 CLI 子命令，演示会按 Skill 文档走文件命令和本机管理接口。</p>
+      </div>
+    </header>
+    <div class="cli-layout">
+      <aside class="cli-commands" id="cli-commands" aria-label="commands"></aside>
+      <section class="cli-terminal" aria-live="polite">
+        <div class="cli-term-bar"><span></span><span></span><span></span><strong>demo-linux</strong></div>
+        <pre class="cli-output" id="cli-output"></pre>
+        <form class="cli-input-row" id="cli-form">
+          <label class="cli-prompt" for="cli-input">$</label>
+          <input id="cli-input" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:cli.placeholder" placeholder="bot-vm-ops health --json" />
+          <button type="submit" data-i18n="cli.run">运行</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-meta="meta.title.agent">Agent 演示 — Bot VM Ops</title>
+  <meta name="description" data-i18n-meta="meta.desc.agent" content="Bot VM Ops Agent 对话演示。用大白话提问，看 Agent 调用 CLI 后用人话回复。" />
+  <link rel="stylesheet" href="demo.css" />
+  <script src="i18n.js" defer></script>
+  <script src="agent-demo.js" defer></script>
+</head>
+<body class="demo-body try-body">
+  <div class="demo-banner" role="status">
+    <strong data-i18n="demo.bannerTitle">演示数据</strong>
+    <span data-i18n="agent.bannerBody">这是本地假数据对话。Agent 会调用演示 CLI / 本机接口，不会连接真实服务，也不会读出真实 token。</span>
+    <a href="demo.html" data-i18n="nav.console">控制台</a>
+    <a href="cli.html" data-i18n="nav.cli">CLI</a>
+    <a href="index.html" data-i18n="demo.backSite">返回产品站</a>
+    <div class="lang-switch" data-lang-switch></div>
+  </div>
+  <main class="try-shell">
+    <header class="try-head">
+      <div>
+        <div class="eyebrow">AGENT SKILL</div>
+        <h1 data-i18n="agent.title">在 Agent 里用起来是什么样</h1>
+        <p data-i18n="agent.lede">点一句大白话，看 Agent 先检查服务、再跑命令，最后用人话汇报。覆盖监控、文件、审阅包和 Bot。</p>
+      </div>
+    </header>
+    <div class="agent-layout">
+      <aside class="agent-prompts" id="agent-prompts"></aside>
+      <section class="agent-chat">
+        <div class="agent-thread" id="agent-thread" aria-live="polite"></div>
+        <div class="agent-actions">
+          <button type="button" class="btn-try" id="agent-next" data-i18n="agent.next">下一步</button>
+          <button type="button" class="btn-try ghost" id="agent-reset" data-i18n="agent.reset">重来</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

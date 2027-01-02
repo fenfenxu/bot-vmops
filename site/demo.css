@@ -360,7 +360,103 @@ td strong { font-weight: 500; color: #5a707b; }
 .dashboard-footer { display: flex; justify-content: space-between; gap: 12px; color: #a3aeb6; font-size: 10px; margin-top: 16px; }
 .empty-state { color: #a1aeb6; text-align: center; padding: 28px !important; }
 
+.try-body { background: #f4f7f6; }
+.try-shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+.try-head { margin-bottom: 22px; }
+.try-head h1 { font-size: 28px; letter-spacing: -0.6px; margin: 6px 0 8px; }
+.try-head p { color: #667085; max-width: 46rem; line-height: 1.7; }
+.cli-layout, .agent-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+.cli-commands, .agent-prompts {
+  background: #fff;
+  border: 1px solid #e4eaee;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 72vh;
+  overflow: auto;
+}
+.cli-commands h2 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8b9aa4; margin: 8px 0 2px; }
+.cli-chip, .agent-prompt {
+  text-align: left;
+  border: 1px solid #e4eaee;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #f8fafb;
+  color: #345;
+  font-size: 12px;
+}
+.cli-chip code { font-size: 11px; white-space: normal; }
+.cli-chip:hover, .agent-prompt:hover, .agent-prompt.is-active { border-color: #0c8774; background: #eaf5f1; }
+.cli-terminal, .agent-chat {
+  background: #10241f;
+  color: #d7efe8;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+.cli-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #0c1c18;
+  color: #9bb8ae;
+  font-size: 12px;
+}
+.cli-term-bar span { width: 8px; height: 8px; border-radius: 50%; background: #3d5c54; }
+.cli-output {
+  flex: 1;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.cli-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0c1c18;
+  align-items: center;
+}
+.cli-prompt { color: #78c7b4; font-family: ui-monospace, Consolas, monospace; }
+.cli-input-row input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #e7f6f1;
+  outline: none;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.cli-input-row button, .btn-try {
+  background: #0a8976;
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.agent-chat { background: #fff; color: #25343b; border: 1px solid #e4eaee; }
+.agent-thread { flex: 1; padding: 16px; overflow: auto; display: grid; gap: 12px; align-content: start; }
+.agent-bubble { border-radius: 12px; padding: 12px 14px; max-width: 92%; }
+.agent-bubble strong { display: block; font-size: 11px; margin-bottom: 6px; color: #667085; }
+.agent-bubble p { margin: 0; line-height: 1.65; }
+.agent-bubble.user { background: #eaf5f1; justify-self: end; }
+.agent-bubble.tool { background: #14332c; color: #d7efe8; }
+.agent-bubble.tool strong { color: #9bb8ae; }
+.agent-bubble.tool pre { margin: 8px 0 0; white-space: pre-wrap; font-size: 12px; }
+.agent-bubble.agent { background: #f6f8f9; }
+.agent-actions { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid #e4eaee; }
+.btn-try.ghost { background: #fff; color: #345; border: 1px solid #d9dee7; }
+.agent-hint, .agent-done { color: #667085; }
+
 @media (max-width: 980px) {
+  .cli-layout, .agent-layout { grid-template-columns: 1fr; }
   .live-card-grid, .charts-grid, .bot-grid, .review-form { grid-template-columns: 1fr; }
   .app-shell { display: block; }
   .sidebar { position: relative; top: 0; width: 100%; height: auto; }

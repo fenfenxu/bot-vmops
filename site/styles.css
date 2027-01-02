@@ -86,6 +86,7 @@ button, .btn {
   font-weight: 650;
   letter-spacing: -0.03em;
   font-size: 1.05rem;
+  white-space: nowrap;
 }
 .brand-mark {
   width: 28px;
@@ -113,6 +114,7 @@ button, .btn {
   border-radius: 8px;
   color: var(--ink-soft);
   font-size: 0.92rem;
+  white-space: nowrap;
 }
 .nav-links a:hover,
 .nav-links a.is-active {
@@ -267,6 +269,25 @@ button, .btn {
   color: var(--ink-soft);
   font-size: 0.95rem;
 }
+.try-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.try-card {
+  display: block;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.try-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+.try-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+.try-card:hover { border-color: var(--teal); }
 .hero-demo {
   display: block;
   width: min(1240px, calc(100% - 24px));
@@ -856,7 +877,8 @@ html[lang="en"] .ref-steps[open] summary::after { content: "Collapse"; }
 @media (max-width: 900px) {
   .tunnel-grid,
   .guide-cards,
-  .usage-grid { grid-template-columns: 1fr; }
+  .usage-grid,
+  .try-grid { grid-template-columns: 1fr; }
 }
 
 .change {
